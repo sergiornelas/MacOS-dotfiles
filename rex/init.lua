@@ -31,6 +31,9 @@ rex.bind("ctrl+shift+t", "client.tab.new")
 -- Replace the default pane.focus_previous / pane.focus_next (use ctrl+shift+i/o)
 rex.bind("cmd+[", "client.tab.move.backward")
 rex.bind("cmd+]", "client.tab.move.forward")
+-- Same as the defaults shift+cmd+[ / shift+cmd+] and ctrl+(shift+)tab
+rex.bind("ctrl+shift+[", "client.tab.previous")
+rex.bind("ctrl+shift+]", "client.tab.next")
 
 -- Panes. Like pane.focus_previous / pane.focus_next, but from the scrollback
 -- pager they close it and go to the pane next to the one under it (scrollback.lua)
@@ -58,6 +61,9 @@ rex.bind("resize/enter", "client.mode.exit")
 -- Floating lazygit (lazygit.lua). No Rex default, but it takes <tab> from the
 -- terminal: inside it, ctrl+i acts as <tab>.
 rex.bind("tab", "lazygit_toggle")
+-- The same, filtered to the history of the file open in nvim. Replaces the
+-- default client.tab.next (still on ctrl+shift+] and shift+cmd+]).
+rex.bind("ctrl+tab", "lazygit_toggle", { log = true })
 
 -- Claude Code in a split next to nvim (claude.lua)
 rex.bind("ctrl+shift+space", "claude_toggle")
