@@ -5,10 +5,10 @@
 --                      creates it with one tab running its command in its
 --                      directory; if it exists but is empty (the program exited,
 --                      Rex keeps the session with no tabs), it opens the tab again.
--- session_last         goes back to the session you came from, like kitty's
---                      goto_session -1. Only switches made with these actions are
---                      remembered (not the sidebar or cmd+k); without one it falls
---                      back to Rex's session.previous.
+-- session_last         goes back to the last session you were in, like kitty's
+--                      goto_session -1, however you left it (these keys, cmd+k,
+--                      the sidebar). It uses the server's focus history; with no
+--                      history it falls back to Rex's session.previous.
 
 local HOME = os.getenv("HOME")
 
@@ -26,27 +26,6 @@ local SESSIONS = {
 	-- closes the pane.
 	calendar = { title = "Calendar", cwd = HOME, cmd = "unbuffer cal -y | less -R" },
 }
-
--- Survives `rex config reload`, same as lazygit.lua's origin files.
-local LAST_FILE = "/tmp/rex-last-session"
-
-local function read_last()
-	local f = io.open(LAST_FILE, "r")
-	if not f then
-		return nil
-	end
-	local id = f:read("*l")
-	f:close()
-	return id
-end
-
-local function write_last(id)
-	local f = io.open(LAST_FILE, "w")
-	if f then
-		f:write(id)
-		f:close()
-	end
-end
 
 local function find_session(pred)
 	local res = rex.call("session.list", {})
@@ -72,15 +51,11 @@ local function window_spec(spec)
 	}
 end
 
--- Shows the session in the client that ran the action and remembers where it came from.
+-- Shows the session in the client that ran the action.
 local function switch_to(ctx, session_id)
-	if session_id == ctx.session_id then
-		return
+	if session_id ~= ctx.session_id then
+		rex.client.queue("session.select", { session_id = session_id })
 	end
-	if ctx.session_id then
-		write_last(ctx.session_id)
-	end
-	rex.client.queue("session.select", { session_id = session_id })
 end
 
 rex.action({
@@ -103,6 +78,9 @@ rex.action({
 		if session then
 			session_id = session.session_id
 			-- Acting on another session needs this connection attached to it.
+			-- Never detach afterwards: from a key binding this is the app's own
+			-- connection, and detaching it breaks the app's terminals in that
+			-- session ("stream is not attached to session").
 			local attached, aerr = rex.call("session.attach", { session_id = session_id })
 			if aerr then
 				error(aerr, 0)
@@ -118,9 +96,6 @@ rex.action({
 				if err then
 					error(err, 0)
 				end
-			end
-			if session_id ~= ctx.session_id then
-				rex.call("session.detach", { session_id = session_id })
 			end
 		else
 			local created, err = rex.call("session.create", {
@@ -141,17 +116,15 @@ rex.action({
 rex.action({
 	name = "session_last",
 	title = "Session: Go Back",
-	description = "Goes back to the session you came from with session_goto/session_last.",
+	description = "Goes back to the last session you were in, however you left it.",
 	category = "Sessions",
 	run = function(ctx)
-		local last = read_last()
-		local exists = last
-			and last ~= ctx.session_id
-			and find_session(function(s)
-				return s.session_id == last
-			end)
-		if exists then
-			switch_to(ctx, last)
+		-- The server records every focus change (server/0.1.0-preview.22), so
+		-- this sees switches made with cmd+k or the sidebar too. It also focuses
+		-- the pane you were last in there, which session.select then shows.
+		local res = rex.call("focus_history.reverse", { not_session_id = ctx.session_id })
+		if res and res.reversed and res.session_id then
+			switch_to(ctx, res.session_id)
 		else
 			rex.client.queue("session.previous")
 		end

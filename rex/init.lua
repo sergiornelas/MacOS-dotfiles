@@ -8,6 +8,9 @@
 --   sessions/sessions.lua      session_goto, session_last
 --   util.lua                   shared helpers
 
+-- restart config
+-- rex config reload
+
 require("lazygit.lazygit")
 require("claude")
 require("scrollback.scrollback")
@@ -19,12 +22,13 @@ rex.bind("cmd+o", "session_goto", { name = "notes" })
 rex.bind("cmd+n", "session_goto", { name = "nvim" })
 rex.bind("cmd+s", "session_goto", { name = "config" })
 rex.bind("cmd+e", "session_goto", { name = "spreadsheet" })
--- Replaces copy, same as in kitty (use "Copy on selection" instead)
+-- Replaces macOS copy (Edit > Copy), same as in kitty (use "Copy on selection" instead)
 rex.bind("cmd+c", "session_goto", { name = "calendar" })
 rex.bind("cmd+j", "session_last")
 
 -- Tabs
 rex.bind("ctrl+shift+t", "client.tab.new")
+-- Replace the default pane.focus_previous / pane.focus_next (use ctrl+shift+i/o)
 rex.bind("cmd+[", "client.tab.move.backward")
 rex.bind("cmd+]", "client.tab.move.forward")
 
@@ -32,8 +36,11 @@ rex.bind("cmd+]", "client.tab.move.forward")
 -- pager they close it and go to the pane next to the one under it (scrollback.lua)
 rex.bind("ctrl+shift+i", "focus_previous")
 rex.bind("ctrl+shift+o", "focus_next")
+-- New pane, same as cmd+enter (best-fit split)
+rex.bind("ctrl+shift+n", "pane.split.auto")
 
--- Floating lazygit (lazygit.lua). Inside the terminal, ctrl+i acts as <tab>.
+-- Floating lazygit (lazygit.lua). No Rex default, but it takes <tab> from the
+-- terminal: inside it, ctrl+i acts as <tab>.
 rex.bind("tab", "lazygit_toggle")
 
 -- Claude Code in a split next to nvim (claude.lua)
