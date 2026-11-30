@@ -39,6 +39,22 @@ rex.bind("ctrl+shift+o", "focus_next")
 -- New pane, same as cmd+enter (best-fit split)
 rex.bind("ctrl+shift+n", "pane.split.auto")
 
+-- Resize mode, like kitty's kitty_mod+r. Exclusive: keys the mode doesn't bind
+-- do nothing, so nothing gets typed into the terminal while resizing.
+rex.mode("resize", { exclusive = true })
+rex.bind("ctrl+shift+r", "client.mode.enter", { name = "resize" })
+for _, dir in ipairs({ { "h", "left" }, { "j", "down" }, { "k", "up" }, { "l", "right" } }) do
+	local key, direction = dir[1], dir[2]
+	rex.bind("resize/" .. key, "pane.resize", { direction = direction })
+	rex.bind("resize/" .. direction, "pane.resize", { direction = direction })
+	-- Hold shift for bigger steps
+	rex.bind("resize/shift+" .. key, "pane.resize", { direction = direction, amount = 15 })
+	rex.bind("resize/shift+" .. direction, "pane.resize", { direction = direction, amount = 15 })
+end
+rex.bind("resize/=", "pane.balance")
+rex.bind("resize/esc", "client.mode.exit")
+rex.bind("resize/enter", "client.mode.exit")
+
 -- Floating lazygit (lazygit.lua). No Rex default, but it takes <tab> from the
 -- terminal: inside it, ctrl+i acts as <tab>.
 rex.bind("tab", "lazygit_toggle")
