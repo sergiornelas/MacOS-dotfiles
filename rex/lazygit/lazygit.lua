@@ -3,9 +3,9 @@
 -- filtered to the history of nvim's file). Loaded with require("lazygit.lazygit").
 --
 -- One lazygit per tab, in a floating layer. The key opens it in the focused
--- pane's directory; if it already exists, it shows and focuses it, and if it's
--- already focused, it minimizes it (it keeps running). Quitting lazygit with `q`
--- closes the layer. On minimize or quit, focus returns to the pane it was
+-- pane's directory; if it already exists, it shows and focuses it, and pressed
+-- inside lazygit it does nothing. Quitting lazygit with `q` closes the layer;
+-- `e` minimizes it (it keeps running). On minimize or quit, focus returns to the pane it was
 -- opened/shown from. Opened or shown from an nvim whose file has changes (or
 -- is new), the Files panel lands on that file (lazygit-select.sh).
 -- Rex takes <tab>: inside the terminal use ctrl+i, which sends the same
@@ -235,14 +235,8 @@ rex.action({
 		end
 
 		local focused = layer and contains(block_ids, window.focused_block_id)
-		-- Either key on a lazygit in view minimizes it (it keeps running).
-		if layer and layer.state ~= "minimized" and focused then
-			rex.session.set_layer_state({ layer_id = layer.layer_id, state = "minimized" })
-			unzoom(lazygit_block)
-			local origin = read_origin(lazygit_block)
-			if origin then
-				rex.session.focus_block({ block_id = origin })
-			end
+		-- Either key pressed inside a lazygit in view does nothing (same as kitty).
+		if layer and layer.state ~= "minimized" and (focused or contains(block_ids, ctx.block_id)) then
 			return
 		end
 
