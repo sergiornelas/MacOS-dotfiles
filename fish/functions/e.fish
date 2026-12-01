@@ -1,3 +1,3 @@
-function e --wraps='sc-im' --description 'alias x=sc-im'
+function e --wraps='nvim' --description 'alias nvim'
   nvim $argv;
 end

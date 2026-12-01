@@ -1,4 +1,3 @@
-# fish/functions/fish_prompt.fish
 function fish_prompt
 end # In case this file gets loaded non-interactively, e.g by conda
 status is-interactive || exit
@@ -13,6 +12,8 @@ set -U $prompt_var # Set var here so if we erase $prompt_var, bg job won't set a
 
 set_color normal | read -l color_normal
 status fish-path | read -l fish_path
+# Prefer a stable PATH entry (e.g Homebrew's bin/fish symlink) over a versioned path that upgrades remove
+command -s fish | read -l path_fish && test "$(path resolve $path_fish)" = $fish_path && set fish_path $path_fish
 
 # _tide_repaint prevents us from creating a second background job
 function _tide_refresh_prompt --on-variable $prompt_var --on-variable COLUMNS
@@ -29,7 +30,7 @@ if contains newline $_tide_left_items # two line prompt initialization
     test "$tide_left_prompt_frame_enabled" = true &&
         set -l top_left_frame "$prompt_and_frame_color╭─" &&
         set -l bot_left_frame "$prompt_and_frame_color╰─" &&
-        set column_offset (math $column_offset-2)
+        set column_offset 3
     test "$tide_right_prompt_frame_enabled" = true &&
         set -l top_right_frame "$prompt_and_frame_color─╮" &&
         set -l bot_right_frame "$prompt_and_frame_color─╯" &&
@@ -40,10 +41,9 @@ if contains newline $_tide_left_items # two line prompt initialization
 function fish_prompt
     _tide_status=\$status _tide_pipestatus=\$pipestatus if not set -e _tide_repaint
         jobs -q && jobs -p | count | read -lx _tide_jobs
-        set -lx _tide_stopped_jobs (jobs 2>/dev/null | string match -r 'stopped' | count)
         $fish_path -c \"set _tide_pipestatus \$_tide_pipestatus
 set _tide_parent_dirs \$_tide_parent_dirs
-PATH=\$(string escape \"\$PATH\") CMD_DURATION=\$CMD_DURATION fish_bind_mode=\$fish_bind_mode set $prompt_var (_tide_2_line_prompt)\" &
+PATH=\$(string escape \"\$PATH\") CMD_DURATION=\$CMD_DURATION fish_key_bindings=\$fish_key_bindings fish_bind_mode=\$fish_bind_mode set $prompt_var (_tide_2_line_prompt)\" </dev/null >/dev/null &
         builtin disown
 
         command kill \$_tide_last_pid 2>/dev/null
@@ -69,10 +69,9 @@ end"
 function fish_prompt
     _tide_status=\$status _tide_pipestatus=\$pipestatus if not set -e _tide_repaint
         jobs -q && jobs -p | count | read -lx _tide_jobs
-        set -lx _tide_stopped_jobs (jobs 2>/dev/null | string match -r 'stopped' | count)
         $fish_path -c \"set _tide_pipestatus \$_tide_pipestatus
 set _tide_parent_dirs \$_tide_parent_dirs
-PATH=\$(string escape \"\$PATH\") CMD_DURATION=\$CMD_DURATION fish_bind_mode=\$fish_bind_mode set $prompt_var (_tide_2_line_prompt)\" &
+PATH=\$(string escape \"\$PATH\") CMD_DURATION=\$CMD_DURATION fish_key_bindings=\$fish_key_bindings fish_bind_mode=\$fish_bind_mode set $prompt_var (_tide_2_line_prompt)\" </dev/null >/dev/null &
         builtin disown
 
         command kill \$_tide_last_pid 2>/dev/null
@@ -102,10 +101,9 @@ function fish_prompt
     set -lx _tide_status \$status
     _tide_pipestatus=\$pipestatus if not set -e _tide_repaint
         jobs -q && jobs -p | count | read -lx _tide_jobs
-        set -lx _tide_stopped_jobs (jobs 2>/dev/null | string match -r 'stopped' | count)
         $fish_path -c \"set _tide_pipestatus \$_tide_pipestatus
 set _tide_parent_dirs \$_tide_parent_dirs
-PATH=\$(string escape \"\$PATH\") CMD_DURATION=\$CMD_DURATION fish_bind_mode=\$fish_bind_mode set $prompt_var (_tide_1_line_prompt)\" &
+PATH=\$(string escape \"\$PATH\") CMD_DURATION=\$CMD_DURATION fish_key_bindings=\$fish_key_bindings fish_bind_mode=\$fish_bind_mode set $prompt_var (_tide_1_line_prompt)\" </dev/null >/dev/null &
         builtin disown
 
         command kill \$_tide_last_pid 2>/dev/null
@@ -130,10 +128,9 @@ end"
 function fish_prompt
     _tide_status=\$status _tide_pipestatus=\$pipestatus if not set -e _tide_repaint
         jobs -q && jobs -p | count | read -lx _tide_jobs
-        set -lx _tide_stopped_jobs (jobs 2>/dev/null | string match -r 'stopped' | count)
         $fish_path -c \"set _tide_pipestatus \$_tide_pipestatus
 set _tide_parent_dirs \$_tide_parent_dirs
-PATH=\$(string escape \"\$PATH\") CMD_DURATION=\$CMD_DURATION fish_bind_mode=\$fish_bind_mode set $prompt_var (_tide_1_line_prompt)\" &
+PATH=\$(string escape \"\$PATH\") CMD_DURATION=\$CMD_DURATION fish_key_bindings=\$fish_key_bindings fish_bind_mode=\$fish_bind_mode set $prompt_var (_tide_1_line_prompt)\" </dev/null >/dev/null &
         builtin disown
 
         command kill \$_tide_last_pid 2>/dev/null
@@ -150,21 +147,20 @@ end"
     end
 end
 
-eval "function _tide_on_fish_exit --on-event fish_exit
+# Inheriting instead of evaling because here load time is more important than runtime
+function _tide_on_fish_exit --on-event fish_exit --inherit-variable prompt_var
     set -e $prompt_var
-end"
+end
 
 if test "$tide_prompt_transient_enabled" = true
     function _tide_enter_transient
-        # If the commandline will be executed, or is empty
-        if commandline --is-valid || test -z "$(commandline)"
-            # Pager open usually means selecting, not running
-            # Can be untrue, but it's better than the alternative
-            if not commandline --paging-mode
-                set -g _tide_transient
-                set -g _tide_repaint
-                commandline -f repaint
-            end
+        # If the commandline will be executed or is empty, and the pager is not open
+        # Pager open usually means selecting, not running
+        # Can be untrue, but it's better than the alternative
+        if commandline --is-valid || test -z "$(commandline)" && not commandline --paging-mode
+            set -g _tide_transient
+            set -g _tide_repaint
+            commandline -f repaint
         end
         commandline -f execute
     end
