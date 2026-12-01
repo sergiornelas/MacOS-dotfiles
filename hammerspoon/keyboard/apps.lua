@@ -94,7 +94,9 @@ local APPS = {
 	{ patterns = { "^com%.google%.Chrome", "^com%.brave%.Browser", "^org%.mozilla%.firefox" }, rules = browser },
 	{ patterns = { "^com%.apple%.Safari$", "com%.microsoft%.VSCode" }, rules = enter },
 	{ patterns = { "slack", "com%.microsoft%.teams2" }, rules = chat },
-	{ patterns = { "^com%.apple%.campo$" }, rules = spotlight },
+	-- campo: Spotlight con Apple Intelligence ("Search or Ask")
+	-- Spotlight: el clásico, cuando Apple Intelligence está apagado
+	{ patterns = { "^com%.apple%.campo$", "^com%.apple%.Spotlight$" }, rules = spotlight },
 	{ patterns = { "com%.todesktop%.230313mzl4w4u92" }, rules = cursor },
 }
 

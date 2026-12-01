@@ -232,7 +232,8 @@ local function onHyper(isDown)
 	if s.switcher then
 		endSwitcher()
 	elseif alone(h) then
-		stroke(K.f18, {})
+		-- las teclas F reales traen fn, y skhd lo exige para "f18 : ..."
+		stroke(K.f18, { fn = true })
 	end
 	return true
 end

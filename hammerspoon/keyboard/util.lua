@@ -1,6 +1,6 @@
 local M = {}
 
-local NAMES = { "cmd", "ctrl", "alt", "shift" }
+local NAMES = { "cmd", "ctrl", "alt", "shift", "fn" }
 
 -- { "cmd", "shift" } -> { cmd = true, shift = true }
 function M.set(list)
