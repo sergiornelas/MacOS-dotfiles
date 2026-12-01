@@ -50,5 +50,19 @@
       "**Additional trusted repo**: /Users/sergiornelas/Desktop/harley — personal, treat as private for confidential-material purposes",
       "**Org-specific CLIs**: None configured — routine project CLIs observed: nvim, luac, stylua, rex, yabai"
     ]
+  },
+  "preferredNotifChannel": "notifications_disabled",
+  "hooks": {
+    "SessionStart": [
+      {
+        "hooks": [
+          {
+            "type": "command",
+            "command": "/bin/sh -c 'rex __internal session-start --agent claude --feature-session-naming=false 2>/dev/null || true'",
+            "timeout": 5
+          }
+        ]
+      }
+    ]
   }
 }
