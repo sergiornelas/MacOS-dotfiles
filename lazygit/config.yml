@@ -4,12 +4,6 @@
 
 # Config relating to the Lazygit UI
 gui:
-  # See https://github.com/jesseduffield/lazygit/blob/master/docs/Config.md#custom-author-color
-  authorColors: {}
-
-  # See https://github.com/jesseduffield/lazygit/blob/master/docs/Config.md#custom-branch-color
-  branchColorPatterns: {}
-
   # Custom icons for filenames and file extensions
   # See https://github.com/jesseduffield/lazygit/blob/master/docs/Config.md#custom-files-icon--color
   customIcons:
@@ -117,11 +111,11 @@ gui:
   # If true, wrap lines in the staging view to the width of the view. This makes
   # it much easier to work with diffs that have long lines, e.g. paragraphs of
   # markdown text.
-  wrapLinesInStagingView: true
+  wrapLinesInDiffView: true
 
   # If true, hunk selection mode will be enabled by default when entering the
   # staging view.
-  useHunkModeInStagingView: true
+  useHunkModeInDiffView: true
 
   # One of 'auto' (default) | 'en' | 'zh-CN' | 'zh-TW' | 'pl' | 'nl' | 'ja' | 'ko'
   # | 'ru' | 'pt'
@@ -188,6 +182,12 @@ gui:
     # Default text color
     defaultFgColor:
       - default
+
+    # See https://github.com/jesseduffield/lazygit/blob/master/docs/Config.md#custom-author-color
+    authorColors: {}
+
+    # See https://github.com/jesseduffield/lazygit/blob/master/docs/Config.md#custom-branch-color
+    branchColorPatterns: {}
 
   # Config relating to the commit length indicator
   commitLength:
@@ -544,27 +544,21 @@ quitOnTopLevelReturn: false
 # copying to clipboard, etc
 os:
   # Command for editing a file. Should contain "{{filename}}".
-  # Hands the file to the neovim session already open on this project; falls
-  # back to a nested neovim when there isn't one. See nvim-open.fish.
-  edit: 'fish -N $HOME/.config/lazygit/nvim-open.fish {{filename}}'
+  # Empty: editPreset (below) fills it in. Inside Rex's floating lazygit,
+  # rex/lazygit/lazygit.yml overrides edit, editAtLine, openDirInEditor and
+  # editInTerminal to open files in the tab's nvim.
+  edit: ""
 
   # Command for editing a file at a given line number. Should contain
   # "{{filename}}", and may optionally contain "{{line}}".
-  editAtLine: 'fish -N $HOME/.config/lazygit/nvim-open.fish --line {{line}} {{filename}}'
+  editAtLine: ""
 
   # Same as EditAtLine, except that the command needs to wait until the window is
   # closed.
   editAtLineAndWait: ""
 
-  # Whether lazygit suspends until an edit process returns
-  # false so lazygit keeps the screen: suspending flashes the terminal and
-  # echoes the command. nvim-open.fish never needs lazygit's terminal.
-  editInTerminal: false
-
   # For opening a directory in an editor
-  # Routed through the script too: with editInTerminal false, the preset's
-  # nested `nvim -- {{dir}}` would have nowhere to draw and would hang.
-  openDirInEditor: 'fish -N $HOME/.config/lazygit/nvim-open.fish {{dir}}'
+  openDirInEditor: ""
 
   # A built-in preset that sets all of the above settings. Supported presets are
   # defined in the getPreset function in editor_presets.go.
