@@ -28,15 +28,19 @@ for d = 0, 9 do
 	DIGITS[K[tostring(d)]] = true
 end
 
+-- bid es una función que devuelve el bundle ID de la app activa; solo se
+-- llama si la tecla puede tener regla, porque cuesta una consulta de
+-- accesibilidad
 function M.resolve(code, flags, bid)
-	if bid ~= BUNDLE then
+	local opens = code == K.k and util.exact(flags, CMD)
+	if not opens and not M.picker then
 		return nil
 	end
-	if code == K.k and util.exact(flags, CMD) then
+	if bid() ~= BUNDLE then
+		return nil
+	end
+	if opens then
 		return { code = K.k, flags = CMD, effect = open }
-	end
-	if not M.picker then
-		return nil
 	end
 	if code == K.escape then
 		return { code = K.escape, flags = flags, effect = close }
@@ -57,7 +61,7 @@ end
 
 -- Tap de Enter, tap del cmd derecho (Esc) o clic
 function M.dismiss(bid)
-	if bid == BUNDLE then
+	if M.picker and bid() == BUNDLE then
 		close()
 	end
 end

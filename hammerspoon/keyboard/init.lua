@@ -68,9 +68,36 @@ local function now()
 	return hs.timer.absoluteTime() / 1e9
 end
 
+-- App que recibe el teclado. No sirve frontmostApplication(): Spotlight es un
+-- panel que no activa su proceso, y con él abierto sigue reportando la app de
+-- atrás. La API de accesibilidad sí devuelve com.apple.campo.
+local systemWide = hs.axuielement.systemWideElement()
+-- en el elemento systemwide esto fija el timeout global de accesibilidad;
+-- corto, para que una app colgada no bloquee el eventtap
+systemWide:setTimeout(0.1)
+
 local function frontBundle()
+	local ok, focused = pcall(systemWide.attributeValue, systemWide, "AXFocusedApplication")
+	if ok and focused then
+		local app = hs.application.applicationForPID(focused:pid())
+		if app then
+			return app:bundleID()
+		end
+	end
 	local app = hs.application.frontmostApplication()
 	return app and app:bundleID()
+end
+
+-- frontBundle() cuesta una consulta de accesibilidad: se hace solo si alguna
+-- regla la necesita, y una vez por evento
+local function lazyBundle()
+	local cached
+	return function()
+		if cached == nil then
+			cached = frontBundle() or false
+		end
+		return cached or nil
+	end
 end
 
 -- Marca como usadas las teclas de tocar/mantener que estén abajo, para que
@@ -181,6 +208,7 @@ local HYPER_RULES = {
 
 -- La acción para una tecla, en el mismo orden de prioridad que las reglas de
 -- karabiner.json. nil = sin regla.
+-- bid es una función (lazyBundle) que devuelve el bundle ID de la app activa
 local function resolve(code, f, raw, bid)
 	local action = rex.resolve(code, f, bid)
 	if action then
@@ -195,7 +223,7 @@ local function resolve(code, f, raw, bid)
 		return { code = K.space, flags = CMD }
 	end
 	if s.rcmd.down then
-		return apps.resolve(code, f, bid)
+		return apps.resolve(code, f, bid())
 	end
 	return nil
 end
@@ -255,7 +283,7 @@ local function onTapKey(name, code, ev, isDown)
 	if alone(key) then
 		stroke(code, effective(ev:getFlags(), ev:rawFlags()))
 		if name == "ret" then
-			rex.dismiss(frontBundle())
+			rex.dismiss(frontBundle)
 		end
 	end
 	return true
@@ -291,7 +319,7 @@ local function onKey(ev, isDown)
 
 	local raw = ev:rawFlags()
 	local f = effective(ev:getFlags(), raw)
-	local action = resolve(code, f, raw, frontBundle())
+	local action = resolve(code, f, raw, lazyBundle())
 	if action then
 		return run(action, code, isRepeat)
 	end
@@ -312,7 +340,7 @@ local function onFlags(ev)
 			key.down = false
 			if alone(key) then
 				stroke(K.escape, effective(ev:getFlags(), raw))
-				rex.dismiss(frontBundle())
+				rex.dismiss(frontBundle)
 			end
 		end
 		-- se consume: igual que el "lazy" de Karabiner, las apps no ven el cmd
@@ -373,7 +401,7 @@ local function onMouse(ev)
 	if DOWN[t] then
 		markUsed()
 		if t == types.leftMouseDown then
-			rex.dismiss(frontBundle())
+			rex.dismiss(frontBundle)
 		end
 	end
 	if s.hyper.down then
