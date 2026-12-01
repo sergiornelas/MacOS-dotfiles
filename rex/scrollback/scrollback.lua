@@ -1,15 +1,14 @@
--- kitty's show_scrollback (kitty_mod+y) in Rex. Only defines actions; the key
--- is bound in init.lua (ctrl+shift+y → scrollback_open). Loaded with
--- require("scrollback.scrollback").
+-- Scrollback pager in Rex. Only defines actions; the key is bound in init.lua
+-- (ctrl+shift+y → scrollback_open). Loaded with require("scrollback.scrollback").
 --
 -- Opens the focused pane's screen and scrollback, with its colors, in a minimal
 -- nvim that sits in a floating layer right on top of the pane. Yanking copies to
 -- the clipboard and closes it; `q` closes it without copying. Settings and
--- keymaps are kitty/scrollback_init.lua's (shared with kitty), the rest is in
+-- keymaps are in rex/scrollback/scrollback_init.lua, the rest is in
 -- rex/scrollback/scrollback_pager.lua.
 --
--- Unlike kitty, Rex doesn't say how far the pane was scrolled, so the pager
--- always opens at the bottom, with the cursor where the pane had it.
+-- Rex doesn't say how far the pane was scrolled, so the pager always opens at
+-- the bottom, with the cursor where the pane had it.
 
 local util = require("util")
 local terminal_call = util.terminal_call
@@ -24,7 +23,7 @@ local LABEL = "Copy 󰆏"
 -- $1 file, $2 screen rows, $3 cursor row, $4 cursor column, $5 alternate screen,
 -- $6 session, $7 origin block.
 local WRAPPER = [[
-nvim -u "$HOME/.config/kitty/scrollback_init.lua" \
+nvim -u "$HOME/.config/rex/scrollback/scrollback_init.lua" \
 	-c "lua dofile(vim.fn.expand('~/.config/rex/scrollback/scrollback_pager.lua'))('$1', $2, $3, $4, $5, '$6')" \
 	-c 'set readonly nolist'
 status=$?

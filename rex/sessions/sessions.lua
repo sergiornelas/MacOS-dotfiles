@@ -1,14 +1,14 @@
--- Fixed sessions, like kitty's goto_session (kitty/sessions/*.kitty-session).
+-- Fixed sessions (notes, nvim, config, spreadsheet, calendar).
 -- Only defines actions; keys are bound in init.lua. Loaded with require("sessions.sessions").
 --
 -- session_goto name=X  goes to the session labeled X. If it doesn't exist it
 --                      creates it with one tab running its command in its
 --                      directory; if it exists but is empty (the program exited,
 --                      Rex keeps the session with no tabs), it opens the tab again.
--- session_last         goes back to the last session you were in, like kitty's
---                      goto_session -1, however you left it (these keys, cmd+k,
---                      the sidebar). It uses the server's focus history; with no
---                      history it falls back to Rex's session.previous.
+-- session_last         goes back to the last session you were in, however you
+--                      left it (these keys, cmd+k, the sidebar). It uses the
+--                      server's focus history; with no history it falls back to
+--                      Rex's session.previous.
 
 local HOME = os.getenv("HOME")
 

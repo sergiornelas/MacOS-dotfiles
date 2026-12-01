@@ -1,7 +1,7 @@
 #!/bin/sh
 # For ctrl+tab (lazygit_toggle with log=true in rex/lazygit/lazygit.lua): the
 # file an nvim is editing, if git has history for it, to open lazygit filtered
-# to that file's commits (lazygit -f). Same as kitty/open_lazygit.py `log`.
+# to that file's commits (lazygit -f).
 #
 #   sh lazygit-history.sh <nvim pid>
 #

@@ -1,12 +1,12 @@
 -- Claude Code panes in Rex. claudecode.nvim keeps only the IDE integration
 -- (diffs in nvim, go/gl/gll/g.); the pane is a real Rex block labeled "claude",
 -- in a split to the right of the nvim that launched it. Hiding it means zooming
--- nvim (like kitty's stack layout) and showing it means removing that zoom.
+-- nvim and showing it means removing that zoom.
 --
 -- Two clients use it:
 --   * nvim/lua/claudecode_rex.lua (claudecode.nvim's provider), through
 --     `rex do -b $REX_BLOCK <action>`: ctx.block_id is the nvim block.
---   * ctrl+shift+space (claude_toggle), like kitty/toggle_term.py.
+--   * ctrl+shift+space (claude_toggle).
 --
 -- Only defines actions; the key is bound in init.lua. Loaded with
 -- require("claude").
@@ -68,8 +68,7 @@ local function hide(ctx, window, claude)
 	rex.session.zoom_block({ block_id = editor, zoom = true })
 end
 
--- Unsent draft in Claude's input box. Port of capture() from
--- nvim/lua/claudecode_input_handoff.lua: the box sits between two "─────" rules,
+-- Unsent draft in Claude's input box: the box sits between two "─────" rules,
 -- with the "❯ " caret on its first line.
 local function capture_draft(screen)
 	-- Claude separates the caret from the text with U+00A0, which %s doesn't match.
@@ -249,7 +248,7 @@ rex.action({
 	end,
 })
 
--- ctrl+shift+space, like kitty/toggle_term.py:
+-- ctrl+shift+space:
 --   * no Claude in the tab: types :ClaudeCode into nvim, which launches it with
 --     the IDE integration;
 --   * Claude hidden (another pane zoomed): shows and focuses it;

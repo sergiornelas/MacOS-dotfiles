@@ -9,7 +9,7 @@
 -- opened/shown from. Opened or shown from an nvim whose file has changes (or
 -- is new), the Files panel lands on that file (lazygit-select.sh).
 -- Rex takes <tab>: inside the terminal use ctrl+i, which sends the same
--- character (same as in kitty, see kitty/open_lazygit.py).
+-- character.
 
 local util = require("util")
 local terminal_call = util.terminal_call
@@ -86,7 +86,7 @@ end
 -- open the file in the tab's nvim (rex/lazygit/lazygit-edit.fish).
 -- $1, if given, is a file to show the history of (ctrl+tab). -sm normal keeps
 -- the side panels narrow and gives the rest to the diff (filter mode otherwise
--- comes up with the commits enlarged), same as kitty.
+-- comes up with the commits enlarged).
 local LAZYGIT_WRAPPER = [[
 if [ -n "$1" ]; then set -- -f "$1" -sm normal; fi
 lazygit "$@" --use-config-file "$(lazygit --print-config-dir)/config.yml,$HOME/.config/rex/lazygit/lazygit.yml"
@@ -235,7 +235,7 @@ rex.action({
 		end
 
 		local focused = layer and contains(block_ids, window.focused_block_id)
-		-- Either key pressed inside a lazygit in view does nothing (same as kitty).
+		-- Either key pressed inside a lazygit in view does nothing.
 		if layer and layer.state ~= "minimized" and (focused or contains(block_ids, ctx.block_id)) then
 			return
 		end

@@ -1,26 +1,38 @@
 -- Called from rex/scrollback/scrollback.lua (ctrl+shift+y) with the file holding the pane's
 -- screen and scrollback as escape sequences and where its cursor was. Settings,
--- colors and keymaps are in kitty/scrollback_init.lua (shared with kitty's
--- pager); the apps in `selections` and the colors in `nvim_cleared_bgs` are
--- explained in kitty/scrollback_pager.lua.
+-- colors and keymaps are in rex/scrollback/scrollback_init.lua.
 --
--- Unlike kitty's pager, the text doesn't go through nvim_open_term: a terminal
--- buffer wraps at the window's width, and Rex's floating layer (title bar and
--- border) is a bit smaller than the pane, so every full-width row (an nvim
--- screen, for instance) wrapped. Instead the escape sequences become highlights
--- on a plain buffer with 'nowrap': one pane row is one line, whatever the width.
+-- The text doesn't go through nvim_open_term: a terminal buffer wraps at the
+-- window's width, and Rex's floating layer (title bar and border) is a bit
+-- smaller than the pane, so every full-width row (an nvim screen, for instance)
+-- wrapped. Instead the escape sequences become highlights on a plain buffer with
+-- 'nowrap': one pane row is one line, whatever the width.
 
 -- Backgrounds in nvim/lua/config/autocommands.lua cleared from a copy of nvim
--- (CursorLine, CursorLineNr, LspReference*/GitSignsCurrentLineBlame)
+-- (CursorLine, CursorLineNr, LspReference*/GitSignsCurrentLineBlame). A copy of
+-- an nvim pane carries its cursorline, which would show next to the pager's own
+-- once the cursor moves, and the references snacks.words marks for the word under
+-- its cursor; those backgrounds are swapped for the default.
 local nvim_cleared_bgs = { "#25424d", "#0f0e0e", "#403e3e" }
 
 -- Apps that hide the terminal cursor and paint their own with a background,
 -- keyed by that background: "#rrggbb" for an RGB color, "b<n>" for a basic one
 -- (40-47 → b0-b7, 100-107 → b8-b15). The value says which spot painted with it
--- is the cursor: "first" or "last" on screen.
+-- is the cursor: "first" or "last" on screen (when the color also marks other
+-- spots before it).
 local selections = {
-	["#434c5e"] = "first", -- lazygit: selectedLineBgColor in lazygit/config.yml
-	["b3"] = "last", -- sc-im: CELL_SELECTION bg=YELLOW in sc-im/scimrc
+	-- lazygit: selectedLineBgColor in lazygit/config.yml, only on the focused
+	-- panel (unfocused ones use bold)
+	["#434c5e"] = "first",
+	-- sc-im: CELL_SELECTION bg=YELLOW in sc-im/scimrc. It also marks the current
+	-- column letter (above) and row number (left of the cell), hence "last".
+	-- If that bg changes, check how sc-im writes it: open sc-im and, from another
+	-- pane, run
+	--   rex capture -b <block> --format=vt | grep -a -o $'\e\\[[0-9;:]*m' | sort | uniq -c
+	-- and look for the SGR code with the new color next to the cell. The color
+	-- must be used only by the selection (and its column/row headers), or another
+	-- cell painted with it could be taken for the cursor.
+	["b3"] = "last",
 }
 
 local ns = vim.api.nvim_create_namespace("rex_scrollback")

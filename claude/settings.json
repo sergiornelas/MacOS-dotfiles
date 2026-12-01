@@ -48,7 +48,7 @@
       "**Primary use of Claude Code**: personal Neovim configuration / dotfiles development (hobby)",
       "**Trusted repo**: /Users/sergiornelas/.config/nvim and its remote https://github.com/sergiornelas/nvim.git — visibility not confirmed, treat as private for confidential-material purposes; if actually public, only this repo's own work belongs in it",
       "**Additional trusted repo**: /Users/sergiornelas/Desktop/harley — personal, treat as private for confidential-material purposes",
-      "**Org-specific CLIs**: None configured — routine project CLIs observed: nvim, luac, stylua, kitty, yabai"
+      "**Org-specific CLIs**: None configured — routine project CLIs observed: nvim, luac, stylua, rex, yabai"
     ]
   }
 }

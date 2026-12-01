@@ -13,6 +13,7 @@ This is my actual dotfiles that I use all day long for all kind of stuff, for wo
 - [JankyBorders](https://github.com/FelixKratz/JankyBorders): Highlight the focused window with a border
 - [SketchyBar](https://github.com/FelixKratz/SketchyBar): Header status bar
 - [Kitty](https://sw.kovidgoyal.net/kitty/): Terminal emulator
+- [Rex](https://www.superlogical.com/rex): Terminal and multiplexer (sessions, floating lazygit, Claude Code panes)
 - [Ghostty](https://ghostty.org/): Alternative terminal emulator
 - [Tmux](https://github.com/tmux/tmux/): Terminal multiplexer
 - [Fish](https://fishshell.com/): The best shell

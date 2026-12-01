@@ -28,8 +28,6 @@
 # Spanish accent        (tap)
 # ñ spanish symbol          ;
 # ¿ spanish symbol          /
-# Kitty =====================
-# Transparency             \^
 
 # Space navigation
 # hyper - i : yabai -m space --focus 1
@@ -75,8 +73,3 @@ f18 : yabai -m window --focus recent
 
 # Misc
 hyper - y : yabai --restart-service
-cmd - 0x29 : $HOME/.config/kitty/qat.sh agents
-lcmd - k [
-  "kitty" : /Applications/kitty.app/Contents/MacOS/kitty @ --to "$($HOME/.config/kitty/main-socket.sh)" action session_picker
-  *       ~
-]

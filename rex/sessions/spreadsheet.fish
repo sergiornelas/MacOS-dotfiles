@@ -1,7 +1,6 @@
 # Launched by the spreadsheet session in Rex (cmd+e, rex/sessions/sessions.lua).
 # Makes the Rex window yabai-fullscreen while sc-im is open and restores the
-# original size on exit (ctrl+q). Same as kitty/spreadsheet-fullscreen.fish,
-# minus `kitty @ close-window`: Rex closes the pane when the command ends.
+# original size on exit (ctrl+q). Rex closes the pane when the command ends.
 set HAS_ZOOM (yabai -m query --windows --window | jq -r '."has-fullscreen-zoom"')
 
 cd ~/notes/data

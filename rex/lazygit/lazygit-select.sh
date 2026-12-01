@@ -5,9 +5,7 @@
 #
 #   sh lazygit-select.sh <lazygit block> <nvim pid> <lazygit cwd> <new|show>
 #
-# Port of kitty/lazygit-toggle-full-screen.fish, which explains each step in
-# more detail; `rex capture` and `rex send` stand in for kitty's get-text and
-# send-text.
+# `rex capture` reads lazygit's screen and `rex send` types into it.
 #
 # lazygit can't be told which file to select, so it goes through its filter:
 # `/<path>` narrows the tree to that one file, `>` drops onto it (always the

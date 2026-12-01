@@ -16,13 +16,13 @@ require("claude")
 require("scrollback.scrollback")
 require("sessions.sessions")
 
--- Sessions, like kitty's goto_session (sessions.lua). cmd+n replaces the
+-- Fixed sessions (sessions.lua). cmd+n replaces the
 -- default "New Session", which is still in the command palette.
 rex.bind("cmd+o", "session_goto", { name = "notes" })
 rex.bind("cmd+n", "session_goto", { name = "nvim" })
 rex.bind("cmd+s", "session_goto", { name = "config" })
 rex.bind("cmd+e", "session_goto", { name = "spreadsheet" })
--- Replaces macOS copy (Edit > Copy), same as in kitty (use "Copy on selection" instead)
+-- Replaces macOS copy (Edit > Copy); use "Copy on selection" instead
 rex.bind("cmd+c", "session_goto", { name = "calendar" })
 rex.bind("cmd+j", "session_last")
 
@@ -42,7 +42,7 @@ rex.bind("ctrl+shift+o", "focus_next")
 -- New pane, same as cmd+enter (best-fit split)
 rex.bind("ctrl+shift+n", "pane.split.auto")
 
--- Resize mode, like kitty's kitty_mod+r. Exclusive: keys the mode doesn't bind
+-- Resize mode. Exclusive: keys the mode doesn't bind
 -- do nothing, so nothing gets typed into the terminal while resizing.
 rex.mode("resize", { exclusive = true })
 rex.bind("ctrl+shift+r", "client.mode.enter", { name = "resize" })
@@ -68,5 +68,5 @@ rex.bind("ctrl+tab", "lazygit_toggle", { log = true })
 -- Claude Code in a split next to nvim (claude.lua)
 rex.bind("ctrl+shift+space", "claude_toggle")
 
--- Scrollback in nvim on top of the pane, like kitty's show_scrollback (scrollback.lua)
+-- Scrollback in nvim on top of the pane (scrollback.lua)
 rex.bind("ctrl+shift+y", "scrollback_open")
