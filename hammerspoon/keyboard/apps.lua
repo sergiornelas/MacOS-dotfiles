@@ -89,6 +89,13 @@ local cursor = rules({
 
 local enter = rules({ { "j", "return" } })
 
+-- Sin variantes con shift: cmd derecho + shift + [ / ] es ctrl+shift+[ / ],
+-- que en rex/init.lua cambia de pestaña
+local rex = rules({
+	{ "[", "left", { "alt" } },
+	{ "]", "right", { "alt" } },
+})
+
 -- Patrones de Lua equivalentes a las regex de bundle_identifiers en Karabiner
 local APPS = {
 	{ patterns = { "^com%.google%.Chrome", "^com%.brave%.Browser", "^org%.mozilla%.firefox" }, rules = browser },
@@ -98,6 +105,7 @@ local APPS = {
 	-- Spotlight: el clásico, cuando Apple Intelligence está apagado
 	{ patterns = { "^com%.apple%.campo$", "^com%.apple%.Spotlight$" }, rules = spotlight },
 	{ patterns = { "com%.todesktop%.230313mzl4w4u92" }, rules = cursor },
+	{ patterns = { "^com%.superlogical%.rex$" }, rules = rex },
 }
 
 local M = {}
