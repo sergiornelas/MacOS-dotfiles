@@ -67,7 +67,7 @@ New Tab Redirect
 ## Custom cursor
 
 1. Restore the cursor:
-System settings > Accessibility > display > Scroll down to pointer and
+System settings > Accessibility > Display > Scroll down to pointer and
 click reset colors
 2. <https://github.com/alexzielenski/Mousecape/releases>
 download Mousecape_1813.zip
