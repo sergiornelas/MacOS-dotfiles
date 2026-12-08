@@ -9,7 +9,7 @@
   },
   "statusLine": {
     "type": "command",
-    "command": "sh /Users/sergiornelas/.claude/statusline-command.sh",
+    "command": "sh /Users/sergiornelas/.config/claude/statusline-command.sh",
     "refreshInterval": 3
   },
   "enabledPlugins": {

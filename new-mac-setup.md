@@ -166,9 +166,10 @@ ln -sf ~/.config/lazygit/config.yml ~/Library/Application\ Support/lazygit/confi
 
 # Claude Code
 mkdir -p ~/.claude
-cp ~/.config/claude/settings.json ~/.config/claude/keybindings.json \
-   ~/.config/claude/statusline-command.sh ~/.claude/
-cp ~/.config/claude/CLAUDE_.md ~/.claude/CLAUDE.md
+for f in settings.json keybindings.json statusline-command.sh; do
+  ln -sf ~/.config/claude/$f ~/.claude/$f
+done
+ln -sf ~/.config/claude/CLAUDE_.md ~/.claude/CLAUDE.md
 ```
 
 Antes de migrar:
@@ -220,7 +221,6 @@ defaults write -g ApplePressAndHoldEnabled -bool false
 - **Keyboard Shortcuts > Spotlight**: "Show Spotlight search" activado (lo usa
   la regla de Karabiner left_shift + space).
 - **Mission Control**: los atajos "Switch to Desktop N" (los usan skhd y yabai).
-
 ## 11. Navegador
 
 - Extensiones: Vimium C (`browserExtensions/vimium.json`), Surfingkeys
