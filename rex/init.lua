@@ -6,6 +6,7 @@
 --   claude.lua                 claude_toggle, claude_launch, claude_show, claude_close, claude_paste
 --   scrollback/scrollback.lua  scrollback_open, focus_next, focus_previous
 --   sessions/sessions.lua      session_goto, session_last
+--   panes/panes.lua            pane_swap_next, pane_swap_previous
 --   util.lua                   shared helpers
 
 -- restart config
@@ -15,6 +16,7 @@ require("lazygit.lazygit")
 require("claude")
 require("scrollback.scrollback")
 require("sessions.sessions")
+require("panes.panes")
 
 -- Fixed sessions (sessions.lua). cmd+n replaces the
 -- default "New Session", which is still in the command palette.
@@ -41,6 +43,9 @@ rex.bind("ctrl+shift+k", "focus_previous")
 rex.bind("ctrl+shift+j", "focus_next")
 -- New pane, same as cmd+enter (best-fit split)
 rex.bind("ctrl+shift+n", "pane.split.auto")
+-- Swap with the next / previous pane, like kitty_mod+f / kitty_mod+b (panes.lua)
+rex.bind("ctrl+shift+f", "pane_swap_next")
+rex.bind("ctrl+shift+b", "pane_swap_previous")
 
 -- Resize mode. Exclusive: keys the mode doesn't bind
 -- do nothing, so nothing gets typed into the terminal while resizing.
