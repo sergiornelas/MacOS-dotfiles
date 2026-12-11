@@ -29,16 +29,16 @@ rex.bind("cmd+j", "session_last")
 -- Tabs
 rex.bind("ctrl+shift+t", "client.tab.new")
 -- Replace the default pane.focus_previous / pane.focus_next (use ctrl+shift+i/o)
-rex.bind("cmd+[", "client.tab.move.backward")
-rex.bind("cmd+]", "client.tab.move.forward")
+rex.bind("ctrl+shift+,", "client.tab.move.backward")
+rex.bind("ctrl+shift+.", "client.tab.move.forward")
 -- Same as the defaults shift+cmd+[ / shift+cmd+] and ctrl+(shift+)tab
-rex.bind("ctrl+shift+[", "client.tab.previous")
-rex.bind("ctrl+shift+]", "client.tab.next")
+rex.bind("ctrl+shift+i", "client.tab.previous")
+rex.bind("ctrl+shift+o", "client.tab.next")
 
 -- Panes. Like pane.focus_previous / pane.focus_next, but from the scrollback
 -- pager they close it and go to the pane next to the one under it (scrollback.lua)
-rex.bind("ctrl+shift+i", "focus_previous")
-rex.bind("ctrl+shift+o", "focus_next")
+rex.bind("ctrl+shift+k", "focus_previous")
+rex.bind("ctrl+shift+j", "focus_next")
 -- New pane, same as cmd+enter (best-fit split)
 rex.bind("ctrl+shift+n", "pane.split.auto")
 

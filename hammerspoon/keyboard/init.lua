@@ -175,11 +175,11 @@ local function endSwitcher()
 end
 
 local HYPER_RULES = {
-	-- Center Desktop apps menu
+	-- Mission Control. No se simula ctrl+↑: macOS ignora la flecha sintética
+	-- (los atajos con flechas esperan las flags fn/numpad)
 	[K["9"]] = {
 		fn = function()
-			stroke(K.up, { ctrl = true })
-			stroke(K.n, {})
+			hs.spaces.toggleMissionControl()
 		end,
 	},
 	-- ñ (⌥n es la tecla muerta de la tilde)
