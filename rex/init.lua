@@ -3,10 +3,11 @@
 -- Only key bindings live here. Each feature's logic lives in its own module,
 -- which defines actions with rex.action:
 --   lazygit/lazygit.lua        lazygit_toggle, lazygit_editors, lazygit_show_editor
---   claude.lua                 claude_toggle, claude_launch, claude_show, claude_close, claude_paste
+--   claude.lua                 claude_toggle, claude_fullscreen
 --   scrollback/scrollback.lua  scrollback_open, focus_next, focus_previous
 --   sessions/sessions.lua      session_goto, session_last
 --   panes/panes.lua            pane_swap_next, pane_swap_previous
+--   scroll.lua                 scroll_page_up, scroll_page_down
 --   util.lua                   shared helpers
 
 -- restart config
@@ -17,6 +18,7 @@ require("claude")
 require("scrollback.scrollback")
 require("sessions.sessions")
 require("panes.panes")
+require("scroll")
 
 -- Fixed sessions (sessions.lua). cmd+n replaces the
 -- default "New Session", which is still in the command palette.
@@ -75,3 +77,8 @@ rex.bind("ctrl+shift+space", "claude_toggle")
 
 -- Scrollback in nvim on top of the pane (scrollback.lua)
 rex.bind("ctrl+shift+y", "scrollback_open")
+
+-- Scroll the terminal by pages, like kitty_mod+u / kitty_mod+d. In Claude Code
+-- the key goes to it instead (scroll.lua)
+rex.bind("ctrl+shift+u", "scroll_page_up")
+rex.bind("ctrl+shift+d", "scroll_page_down")

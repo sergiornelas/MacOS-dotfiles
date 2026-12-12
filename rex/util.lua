@@ -33,6 +33,14 @@ function M.nvim_in(ctx, block_id)
 	end
 end
 
+-- True when the block's foreground program is Claude Code. Its process name is
+-- the version (e.g. 2.1.346), so match on argv0.
+function M.claude_in(ctx, block_id)
+	local proc = M.terminal_call(ctx, block_id, "process")
+	local fg = proc and proc.foreground
+	return fg ~= nil and (fg.argv0 == "claude" or fg.name == "claude")
+end
+
 -- Makes the Rex window full size with yabai (same as hyper - l) when it isn't.
 -- Only touches the focused window, and only if it belongs to Rex. Returns true
 -- when it zoomed it, so the caller can shrink it back (lazygit.lua does).
