@@ -34,11 +34,16 @@ function M.nvim_in(ctx, block_id)
 end
 
 -- True when the block's foreground program is Claude Code. Its process name is
--- the version (e.g. 2.1.346), so match on argv0.
+-- the version (e.g. 2.1.346), so match on argv0's basename: it is "claude"
+-- from a shell, but the full path when claudecode.nvim launches it.
 function M.claude_in(ctx, block_id)
 	local proc = M.terminal_call(ctx, block_id, "process")
 	local fg = proc and proc.foreground
-	return fg ~= nil and (fg.argv0 == "claude" or fg.name == "claude")
+	if not fg then
+		return false
+	end
+	local base = (fg.argv0 or ""):match("([^/]+)$")
+	return base == "claude" or fg.name == "claude"
 end
 
 -- Makes the Rex window full size with yabai (same as hyper - l) when it isn't.
