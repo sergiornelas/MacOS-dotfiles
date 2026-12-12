@@ -3,28 +3,23 @@
 # file an nvim is editing, if git has history for it, to open lazygit filtered
 # to that file's commits (lazygit -f).
 #
-#   sh lazygit-history.sh <nvim pid>
+#   sh lazygit-history.sh <nvim pid> <nvim block>
 #
 # Prints the absolute path. Otherwise exits 1, and if that nvim answered, says
 # so inside it instead of opening a lazygit with nothing to show.
 
-PID=$1
+PID=$1 NVIM_BLOCK=$2
 [ -n "$PID" ] || exit 1
 # Run by the Rex server, whose PATH has no Homebrew.
 PATH="/opt/homebrew/bin:$PATH"
 HERE=$(dirname "$0")
 
-# Same socket lookup as lazygit-select.sh.
-TMP=${TMPDIR:-$(getconf DARWIN_USER_TEMP_DIR)}
-RUNDIR="${TMP%/}/nvim.$USER"
+# The nvim's socket, also after a :restart (nvim-sockets.sh).
 SOCK=
 FILE=
-for pid in "$PID" $(pgrep -P "$PID"); do
-	for sock in "$RUNDIR"/*/nvim."$pid".0; do
-		[ -S "$sock" ] || continue
-		SOCK=$sock
-		FILE=$(nvim -u NONE -l "$HERE/lazygit-current-file.lua" "$sock" 2>/dev/null) && break 2
-	done
+for sock in $(sh "$HERE/nvim-sockets.sh" "$PID" "$NVIM_BLOCK"); do
+	SOCK=$sock
+	FILE=$(nvim -u NONE -l "$HERE/lazygit-current-file.lua" "$sock" 2>/dev/null) && break
 done
 [ -n "$SOCK" ] || exit 1
 

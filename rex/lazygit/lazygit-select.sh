@@ -3,7 +3,7 @@
 # sees a change in it (modified or new). Launched in the background by
 # lazygit_toggle (rex/lazygit/lazygit.lua) when it opens or shows lazygit:
 #
-#   sh lazygit-select.sh <lazygit block> <nvim pid> <lazygit cwd> <new|show>
+#   sh lazygit-select.sh <lazygit block> <nvim pid> <lazygit cwd> <new|show> <nvim block>
 #
 # `rex capture` reads lazygit's screen and `rex send` types into it.
 #
@@ -14,24 +14,17 @@
 # re-renders is lost. The witness is the list footer: "N of M" counts the
 # rows, and while a filter is on, the bottom line names the path.
 
-BLOCK=$1 PID=$2 CWD=$3 MODE=$4
+BLOCK=$1 PID=$2 CWD=$3 MODE=$4 NVIM_BLOCK=$5
 [ -n "$BLOCK" ] && [ -n "$PID" ] && [ -n "$CWD" ] || exit 0
 # Run by the Rex server, whose PATH has neither Homebrew nor the rex CLI (it
 # lives inside the app; Versions/Current follows updates).
 PATH="/opt/homebrew/bin:$PATH:$HOME/Library/Application Support/com.superlogical.rex/RexServer/Versions/Current/Rex Server.app/Contents/MacOS"
 HERE=$(dirname "$0")
 
-# nvim sockets live at $TMPDIR/nvim.$USER/<random>/nvim.<pid>.0, and an nvim
-# with a UI holds its socket in its `nvim --embed` child (same as
-# lazygit-edit.fish).
-TMP=${TMPDIR:-$(getconf DARWIN_USER_TEMP_DIR)}
-RUNDIR="${TMP%/}/nvim.$USER"
+# The nvim's socket, also after a :restart (nvim-sockets.sh).
 FILE=
-for pid in "$PID" $(pgrep -P "$PID"); do
-	for sock in "$RUNDIR"/*/nvim."$pid".0; do
-		[ -S "$sock" ] || continue
-		FILE=$(nvim -u NONE -l "$HERE/lazygit-current-file.lua" "$sock" 2>/dev/null) && break 2
-	done
+for sock in $(sh "$HERE/nvim-sockets.sh" "$PID" "$NVIM_BLOCK"); do
+	FILE=$(nvim -u NONE -l "$HERE/lazygit-current-file.lua" "$sock" 2>/dev/null) && break
 done
 [ -n "$FILE" ] || exit 0
 

@@ -162,6 +162,7 @@ local function select_file(ctx, lazygit_block, source_block, cwd, mode)
 		string.format("%d", nvim.pid),
 		cwd,
 		mode,
+		nvim.block_id,
 	}, { timeout = 2 })
 end
 
@@ -178,6 +179,7 @@ local function history_file(ctx, block_id)
 		'sh "$HOME/.config/rex/lazygit/lazygit-history.sh" "$@"',
 		"lazygit-history",
 		string.format("%d", nvim.pid),
+		nvim.block_id,
 	}, { timeout = 3 })
 	local file = r and r.ok and r.code == 0 and (r.stdout or ""):gsub("%s+$", "")
 	return (file and file ~= "") and file or nil
