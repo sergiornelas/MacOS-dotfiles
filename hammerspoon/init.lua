@@ -1,12 +1,5 @@
 ---@diagnostic disable: undefined-global, lowercase-global
 
--- CLI `hs` (por ejemplo, `hs -c 'hs.reload()'`)
-require("hs.ipc")
-
--- Remapeo de teclado sin Karabiner (solo si su driver no está cargado)
-keyboard = require("keyboard")
-keyboard.start()
-
 -- Hyper (caps) + left click => cmd + click
 --
 -- Karabiner no puede manipular los botones del trackpad interno de Apple:

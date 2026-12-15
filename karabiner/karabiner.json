@@ -2454,6 +2454,15 @@
               "to": [{ "key_code": "grave_accent_and_tilde" }]
             }
           ]
+        },
+        {
+          "identifiers": { "is_keyboard": true },
+          "simple_modifications": [
+            {
+              "from": { "key_code": "grave_accent_and_tilde" },
+              "to": [{ "key_code": "left_shift" }]
+            }
+          ]
         }
       ],
       "name": "Default profile",
