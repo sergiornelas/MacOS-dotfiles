@@ -68,8 +68,9 @@ rex.bind("resize/enter", "client.mode.exit")
 -- Floating lazygit (lazygit.lua). No Rex default, but it takes <tab> from the
 -- terminal: inside it, ctrl+i acts as <tab>.
 rex.bind("tab", "lazygit_toggle")
--- The same, filtered to the history of the file open in nvim. Replaces the
--- default client.tab.next (still on ctrl+shift+] and shift+cmd+]).
+-- The same, filtered to the history of the file open in nvim (in visual mode,
+-- of the selected lines). Replaces the default client.tab.next (still on
+-- ctrl+shift+] and shift+cmd+]).
 rex.bind("ctrl+tab", "lazygit_toggle", { log = true })
 
 -- Claude Code in a split next to nvim (claude.lua)

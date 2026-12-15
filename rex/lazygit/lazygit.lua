@@ -1,6 +1,7 @@
 -- Floating lazygit in Rex. Only defines actions; the keys are bound in init.lua
--- (tab → lazygit_toggle, ctrl+tab → lazygit_toggle with log, which opens it
--- filtered to the history of nvim's file). Loaded with require("lazygit.lazygit").
+-- (tab → lazygit_toggle; ctrl+tab → lazygit_toggle with log, which shows the
+-- history of nvim's file, or of the selected lines in visual mode). Loaded
+-- with require("lazygit.lazygit").
 --
 -- One lazygit per tab, in a floating layer. The key opens it in the focused
 -- pane's directory; if it already exists, it shows and focuses it, and pressed
@@ -53,10 +54,19 @@ local function read_origin(lazygit_block)
 	return read_line(origin_file(lazygit_block))
 end
 
--- The file a lazygit opened with ctrl+tab is filtered to (lazygit -f); no
--- file for the plain one.
+-- Marker that a lazygit was sent to a file's history (ctrl+tab): showing it
+-- with a plain tab then leaves it as it is, instead of moving it to nvim's
+-- file in the Files panel.
 local function filter_file(lazygit_block)
 	return "/tmp/rex-lazygit-filter-" .. lazygit_block:gsub("^block:", "")
+end
+
+-- Every lazygit listens here (lazygit --listen), so ctrl+tab hands it its
+-- request (lazygit --server) instead of starting a new one, which would lose
+-- what it was doing and load the commits again.
+-- Same path as in LAZYGIT_WRAPPER.
+local function socket_file(lazygit_block)
+	return "/tmp/rex-lazygit-sock-" .. lazygit_block:gsub("^block:", "")
 end
 
 -- Marker that lazygit made the Rex window full size: on minimize or quit it's
@@ -82,14 +92,14 @@ end
 -- the layer closes, so Rex doesn't send focus to some other pane. If it fails,
 -- the exit code is kept and the pane stays open showing the error. In both
 -- cases the window is shrunk back if lazygit zoomed it.
--- rex/lazygit/lazygit.yml is loaded on top of the usual config.yml: it changes `e` to
--- open the file in the tab's nvim (rex/lazygit/lazygit-edit.fish).
--- $1, if given, is a file to show the history of (ctrl+tab). -sm normal keeps
--- the side panels narrow and gives the rest to the diff (filter mode otherwise
--- comes up with the commits enlarged).
+-- rex/lazygit/lazygit.yml overrides the usual config.yml (and any repo
+-- config): it changes `e` to open the file in the tab's nvim
+-- (rex/lazygit/lazygit-edit.fish).
+-- The arguments, if any, are the request of ctrl+tab. lazygit listens at the
+-- socket for the next ones.
 local LAZYGIT_WRAPPER = [[
-if [ -n "$1" ]; then set -- -f "$1" -sm normal; fi
-lazygit "$@" --use-config-file "$(lazygit --print-config-dir)/config.yml,$HOME/.config/rex/lazygit/lazygit.yml"
+sock="/tmp/rex-lazygit-sock-${REX_BLOCK#block:}"
+lazygit "$@" --listen "$sock" --override-config-file "$HOME/.config/rex/lazygit/lazygit.yml"
 status=$?
 zoom="/tmp/rex-lazygit-zoom-${REX_BLOCK#block:}"
 [ -f "$zoom" ] && rm -f "$zoom" && /opt/homebrew/bin/yabai -m window --toggle zoom-fullscreen
@@ -97,7 +107,7 @@ file="/tmp/rex-lazygit-${REX_BLOCK#block:}"
 if [ "$status" -eq 0 ] && [ -s "$file" ]; then
 	rex focus "$(cat "$file")" >/dev/null 2>&1
 fi
-rm -f "$file" "/tmp/rex-lazygit-filter-${REX_BLOCK#block:}"
+rm -f "$file" "$sock" "/tmp/rex-lazygit-filter-${REX_BLOCK#block:}"
 exit "$status"
 ]]
 
@@ -166,9 +176,11 @@ local function select_file(ctx, lazygit_block, source_block, cwd, mode)
 	}, { timeout = 2 })
 end
 
--- For ctrl+tab: the file the nvim in block_id is editing, if git has history
--- for it. Otherwise nil, and that nvim says why (rex/lazygit/lazygit-history.sh).
-local function history_file(ctx, block_id)
+-- For ctrl+tab: what the nvim in block_id is looking at, if git has history
+-- for its file: { file, range }, range being "<start>,<end>" of a visual
+-- selection or nil. Otherwise nil, and that nvim says why
+-- (rex/lazygit/lazygit-history.sh).
+local function history_request(ctx, block_id)
 	local nvim = block_id and nvim_in(ctx, block_id)
 	if not nvim then
 		return nil
@@ -181,8 +193,45 @@ local function history_file(ctx, block_id)
 		string.format("%d", nvim.pid),
 		nvim.block_id,
 	}, { timeout = 3 })
-	local file = r and r.ok and r.code == 0 and (r.stdout or ""):gsub("%s+$", "")
-	return (file and file ~= "") and file or nil
+	if not (r and r.ok and r.code == 0) then
+		return nil
+	end
+	local file, range = (r.stdout or ""):match("^([^\n]+)\n?([^\n]*)")
+	if not file then
+		return nil
+	end
+	return { file = file, range = range ~= "" and range or nil }
+end
+
+-- The lazygit arguments of a request: the file's history, or of its lines.
+-- Accepted at startup and by --server.
+local function request_args(request)
+	local a = { "--filter=" .. request.file }
+	if request.range then
+		a[#a + 1] = "--line-range=" .. request.range
+	end
+	return a
+end
+
+-- Hands a request to the lazygit running in lazygit_block. Returns lazygit
+-- --server's exit code: 0 accepted, 3 nobody listens (it quit, or was started
+-- before --listen), 1 rejected (a popup open, an operation in progress...).
+-- A lazygit that takes it switches to half screen mode: there's no -sm for a
+-- running one (ctrl+g goes back to normal).
+local function send_request(lazygit_block, request)
+	local argv = { "/opt/homebrew/bin/lazygit", "--server=" .. socket_file(lazygit_block) }
+	for _, a in ipairs(request_args(request)) do
+		argv[#argv + 1] = a
+	end
+	local r = rex.exec(argv, { timeout = 7 })
+	if not (r and r.ok) then
+		rex.log("error", "lazygit_toggle: lazygit --server didn't run")
+		return 1
+	end
+	if r.code ~= 0 and r.code ~= 3 then
+		rex.log("warn", "lazygit_toggle: " .. ((r.stderr or ""):gsub("%s+$", "")))
+	end
+	return r.code
 end
 
 local function find_lazygit_layer(window)
@@ -204,11 +253,11 @@ end
 rex.action({
 	name = "lazygit_toggle",
 	title = "Toggle Lazygit",
-	description = "Opens, shows or minimizes lazygit in a floating layer of the current tab. With log, filtered to the history of nvim's file.",
+	description = "Opens, shows or minimizes lazygit in a floating layer of the current tab. With log, filtered to the history of nvim's file (or of its selected lines).",
 	keywords = "lazygit git float floating toggle history log",
 	args = { log = "boolean?" },
 	run = function(ctx, args)
-		local log = args and args.log
+		args = args or {}
 		local view, err = rex.session.view({})
 		if not view then
 			rex.log("error", "lazygit_toggle: " .. tostring(err))
@@ -244,23 +293,29 @@ rex.action({
 
 		-- The pane the key was pressed in becomes the origin.
 		local origin = (not focused and (window.focused_block_id or ctx.block_id)) or read_origin(lazygit_block)
-		-- ctrl+tab: the file to show the history of. With none, nvim already said
-		-- why and nothing opens.
-		local want
-		if log then
-			want = history_file(ctx, origin)
-			if not want then
+		-- ctrl+tab: the file (and lines) to show the history of. With none,
+		-- nvim already said why and nothing opens.
+		local request
+		if args.log then
+			request = history_request(ctx, origin)
+			if not request then
 				return
 			end
 		end
 
-		-- One lazygit per tab: one showing something else (plain vs. a file's
-		-- history, or another file's) is replaced. If it had made the window
-		-- full size, the new one inherits that, to shrink it back on its exit.
+		-- One lazygit per tab: a request goes to the one there is. Only if it
+		-- doesn't listen (it predates --listen) is it replaced; if it had made
+		-- the window full size, the new one inherits that, to shrink it back on
+		-- its exit. A rejected request (e.g. a commit message being typed) still
+		-- shows it, so its popup says why.
 		local zoomed
-		if layer and read_line(filter_file(lazygit_block)) ~= want then
-			zoomed = os.remove(zoom_file(lazygit_block)) and true
-			close_lazygit()
+		if layer and request then
+			if send_request(lazygit_block, request) == 3 then
+				zoomed = os.remove(zoom_file(lazygit_block)) and true
+				close_lazygit()
+			else
+				write_line(filter_file(lazygit_block), "1")
+			end
 		end
 
 		if layer then
@@ -271,20 +326,27 @@ rex.action({
 			-- Layers created with other bounds (or moved) go back to full size
 			rex.session.resize_layer({ layer_id = layer.layer_id, bounds = LAZYGIT_BOUNDS })
 			rex.session.set_layer_state({ layer_id = layer.layer_id, state = "normal", focus = true })
-			if not want then
+			-- A plain tab leaves a history as it is.
+			if not request and not read_line(filter_file(lazygit_block)) then
 				select_file(ctx, lazygit_block, origin, lazygit_cwd(ctx, lazygit_block), "show")
 			end
 			return
 		end
 
 		local options = { command = { "sh", "-c", LAZYGIT_WRAPPER } }
-		if want then
-			-- $0 and $1 of the wrapper
+		if request then
+			-- $0, then $@ of the wrapper. -sm normal keeps the side panels
+			-- narrow and gives the rest to the diff (--filter otherwise comes up
+			-- in half screen mode, with the commits enlarged).
 			options.command[4] = "lazygit"
-			options.command[5] = want
+			for _, a in ipairs(request_args(request)) do
+				options.command[#options.command + 1] = a
+			end
+			options.command[#options.command + 1] = "-sm"
+			options.command[#options.command + 1] = "normal"
 		end
 		-- A file's history opens in that file's repo.
-		local cwd = want and want:match("^(.*)/[^/]*$") or cwd_of(ctx)
+		local cwd = request and request.file:match("^(.*)/[^/]*$") or cwd_of(ctx)
 		if cwd and cwd ~= "" then
 			options.cwd = cwd
 		end
@@ -311,8 +373,8 @@ rex.action({
 			if zoomed then
 				io.open(zoom_file(block), "w"):close()
 			end
-			if want then
-				write_line(filter_file(block), want)
+			if request then
+				write_line(filter_file(block), "1")
 			else
 				select_file(ctx, block, origin, cwd, "new")
 			end

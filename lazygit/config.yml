@@ -5,7 +5,6 @@
 
 gui:
   scrollHeight: 15
-  sidePanelWidth: 0.22
   expandFocusedSidePanel: true
   expandedSidePanelWeight: 99
   sidePanels:
@@ -42,6 +41,10 @@ os:
   # Brave instead of the system default browser (Chrome)
   openLink: 'open -a "Brave Browser" {{link}}'
 
+update:
+  # Homebrew updates it. `u` in the status panel still checks by hand.
+  days: 0
+
 notARepository: quit
 promptToReturnFromSubprocess: false
 
@@ -76,5 +79,7 @@ keybinding:
     diffingMenu: [W, <ctrl+e>]
   status:
     recentRepos: <ctrl+j>
+  main:
+    showOriginOfLine: <ctrl+j>
   files:
     toggleTreeView: '<ctrl+;>'
