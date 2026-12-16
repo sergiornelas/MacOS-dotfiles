@@ -29,6 +29,7 @@ rex.bind("cmd+e", "session_goto", { name = "spreadsheet" })
 -- Replaces macOS copy (Edit > Copy); use "Copy on selection" instead
 rex.bind("cmd+c", "session_goto", { name = "calendar" })
 rex.bind("cmd+j", "session_last")
+rex.bind("cmd+t", "session_goto", { name = "ui" })
 
 -- Tabs
 rex.bind("ctrl+shift+t", "client.tab.new")

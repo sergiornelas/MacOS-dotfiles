@@ -1,4 +1,4 @@
--- Fixed sessions (notes, nvim, config, spreadsheet, calendar).
+-- Fixed sessions (notes, nvim, config, spreadsheet, calendar, ui).
 -- Only defines actions; keys are bound in init.lua. Loaded with require("sessions.sessions").
 --
 -- session_goto name=X  goes to the session labeled X. If it doesn't exist it
@@ -25,6 +25,17 @@ local SESSIONS = {
 	-- today when piped to less. Quitting less with `q` ends the command and
 	-- closes the pane.
 	calendar = { title = "Calendar", cwd = HOME, cmd = "unbuffer cal -y | less -R" },
+	-- Several tabs: each one inherits the session's cwd unless it sets its own.
+	-- A tab without cmd is a plain shell.
+	ui = {
+		cwd = HOME .. "/Desktop/bwell/ui-platform",
+		tabs = {
+			{ title = "UI Platform" },
+			-- `exec fish` keeps the tab open with a shell when Storybook stops
+			-- (an error or ctrl+c), so you see why and can run it again.
+			{ title = "Storybook", cmd = "npx nx run ui-toolkit:storybook-dev; exec fish" },
+		},
+	},
 }
 
 local function find_session(pred)
@@ -36,19 +47,34 @@ local function find_session(pred)
 	end
 end
 
-local function window_spec(spec)
+local function window_spec(tab, cwd)
+	local command = { "fish", "--interactive", "--login" }
+	if tab.cmd then
+		table.insert(command, "-c")
+		table.insert(command, tab.cmd)
+	end
 	return {
-		window_label = spec.title,
+		window_label = tab.title,
 		layout = {
 			block = {
 				flavor = "com.superlogical.terminal.shell",
 				options = {
-					command = { "fish", "--interactive", "--login", "-c", spec.cmd },
-					cwd = spec.cwd,
+					command = command,
+					cwd = tab.cwd or cwd,
 				},
 			},
 		},
 	}
+end
+
+-- One window per tab; a session without tabs is a single tab built from its
+-- own title and cmd.
+local function window_specs(spec)
+	local specs = {}
+	for _, tab in ipairs(spec.tabs or { spec }) do
+		table.insert(specs, window_spec(tab, spec.cwd))
+	end
+	return specs
 end
 
 -- Shows the session in the client that ran the action.
@@ -61,7 +87,7 @@ end
 rex.action({
 	name = "session_goto",
 	title = "Session: Go To",
-	description = "Goes to a fixed session (notes, nvim, config, spreadsheet, calendar), creating it or its tab if needed.",
+	description = "Goes to a fixed session (notes, nvim, config, spreadsheet, calendar, ui), creating it or its tabs if needed.",
 	category = "Sessions",
 	args = { name = "string" },
 	run = function(ctx, args)
@@ -75,6 +101,8 @@ rex.action({
 		end)
 
 		local session_id
+		-- The last window created becomes the active one; we go back to the first.
+		local first_window_id
 		if session then
 			session_id = session.session_id
 			-- Acting on another session needs this connection attached to it.
@@ -87,25 +115,45 @@ rex.action({
 			end
 			local view = attached.view
 			if not (view and view.windows and #view.windows > 0) then
-				local w = window_spec(spec)
-				local _, err = rex.session.new_window({
-					session_id = session_id,
-					window_label = w.window_label,
-					layout = w.layout,
-				})
-				if err then
-					error(err, 0)
+				for _, w in ipairs(window_specs(spec)) do
+					local res, err = rex.session.new_window({
+						session_id = session_id,
+						window_label = w.window_label,
+						layout = w.layout,
+					})
+					if err then
+						error(err, 0)
+					end
+					first_window_id = first_window_id or res.window_id
 				end
 			end
 		else
 			local created, err = rex.call("session.create", {
 				label = args.name,
-				initial_windows = { window_spec(spec) },
+				initial_windows = window_specs(spec),
 			})
 			if err then
 				error(err, 0)
 			end
 			session_id = created.session_id
+			first_window_id = created.initial_windows[1].window_id
+			if spec.tabs then
+				-- Focusing a tab below needs the attach too (same rule as above).
+				local _, aerr = rex.call("session.attach", { session_id = session_id })
+				if aerr then
+					error(aerr, 0)
+				end
+			end
+		end
+
+		if first_window_id and spec.tabs then
+			local _, ferr = rex.call("session.focus_window", {
+				session_id = session_id,
+				window_id = first_window_id,
+			})
+			if ferr then
+				error(ferr, 0)
+			end
 		end
 
 		switch_to(ctx, session_id)
