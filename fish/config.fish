@@ -5,7 +5,7 @@ set -gx EDITOR nvim
 bind ctrl-o up-or-search
 
 # Node default version (you have to open terminal twice to apply)
-set --universal nvm_default_version lts
+set --universal nvm_default_version 24
 
 # Fish_prompt:
 set -g fish_greeting
