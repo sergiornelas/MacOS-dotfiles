@@ -7,3 +7,13 @@
 [user]
 	name = sergiornelas
 	email = sergio.ornelas.92@outlook.com
+# WORK
+	signingkey = ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAIA65XZsaFpzfoZQ3Q3dG+zdSgOemP+p5PyVyJ6zglCpO
+[http]
+	sslCAInfo = /Library/Application Support/AikidoSecurity/EndpointProtection/run/endpoint-protection-openssl-combined-ca.pem
+[gpg]
+	format = ssh
+[gpg "ssh"]
+	program = /Applications/1Password.app/Contents/MacOS/op-ssh-sign
+[commit]
+	gpgsign = true
