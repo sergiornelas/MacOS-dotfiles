@@ -17,3 +17,7 @@
 	program = /Applications/1Password.app/Contents/MacOS/op-ssh-sign
 [commit]
 	gpgsign = true
+[diff]
+	tool = nvimdiff
+[difftool]
+	prompt = false
