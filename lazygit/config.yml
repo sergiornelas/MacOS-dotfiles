@@ -1,6 +1,7 @@
 # Only the settings that differ from lazygit's defaults (`lazygit --config`
-# prints them all). lazygit reads this file through a symlink:
-# ~/Library/Application Support/lazygit/config.yml -> ~/.config/lazygit/config.yml
+# prints them all). lazygit reads this file directly: on macOS it prefers
+# ~/.config/lazygit when that folder exists (`lazygit --print-config-dir`).
+# Its state (state.yml) still lives in ~/Library/Application Support/lazygit.
 # Docs: https://github.com/jesseduffield/lazygit/blob/master/docs/Config.md
 
 gui:
@@ -74,8 +75,9 @@ keybinding:
     confirmInEditor: [<ctrl+enter>, <ctrl+s>]
     scrollUpMain: [<pgup>, K, <ctrl+u>]
     scrollDownMain: [<pgdown>, J, <ctrl+d>]
-    nextScreenMode: <ctrl+space>
-    prevScreenMode: <ctrl+g>
+    nextScreenMode: ['+', <ctrl+g>]
+    prevScreenMode: [_, <ctrl+t>]
+    openDiffTool: <ctrl+n>
     diffingMenu: [W, <ctrl+e>]
   status:
     recentRepos: <ctrl+j>
