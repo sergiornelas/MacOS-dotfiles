@@ -20,16 +20,22 @@ require("sessions.sessions")
 require("panes.panes")
 require("scroll")
 
--- Fixed sessions (sessions.lua). cmd+n replaces the
--- default "New Session", which is still in the command palette.
-rex.bind("cmd+o", "session_goto", { name = "notes" })
-rex.bind("cmd+n", "session_goto", { name = "nvim" })
-rex.bind("cmd+s", "session_goto", { name = "config" })
-rex.bind("cmd+e", "session_goto", { name = "spreadsheet" })
--- Replaces macOS copy (Edit > Copy); use "Copy on selection" instead
-rex.bind("cmd+c", "session_goto", { name = "calendar" })
-rex.bind("cmd+j", "session_last")
-rex.bind("cmd+t", "session_goto", { name = "ui" })
+-- Fixed sessions (sessions.lua), behind the prefix ctrl+space. Then a key
+-- picks the session, e.g. ctrl+space > o. The key works with or without ctrl
+-- held, so pressing the three keys quickly (ctrl+space > ctrl+o) also works.
+-- Escape cancels the sequence.
+local session_prefix = "ctrl+space>"
+local function bind_session(key, action, args)
+	rex.bind(session_prefix .. key, action, args)
+	rex.bind(session_prefix .. "ctrl+" .. key, action, args)
+end
+bind_session("o", "session_goto", { name = "notes" })
+bind_session("n", "session_goto", { name = "nvim" })
+bind_session("s", "session_goto", { name = "config" })
+bind_session("e", "session_goto", { name = "spreadsheet" })
+bind_session("c", "session_goto", { name = "calendar" })
+bind_session("j", "session_last")
+bind_session("u", "session_goto", { name = "ui" })
 
 -- Tabs
 rex.bind("ctrl+shift+t", "client.tab.new")
@@ -44,8 +50,11 @@ rex.bind("ctrl+shift+o", "client.tab.next")
 -- pager they close it and go to the pane next to the one under it (scrollback.lua)
 rex.bind("ctrl+shift+k", "focus_previous")
 rex.bind("ctrl+shift+j", "focus_next")
--- New pane, same as cmd+enter (best-fit split)
+-- New pane (best-fit split, Rex's default on cmd+enter)
 rex.bind("ctrl+shift+n", "pane.split.auto")
+-- Zoom the current pane to fill the tab, again to restore. Replaces the
+-- default pane.split.auto on cmd+enter (zoom's default is shift+cmd+enter)
+rex.bind("ctrl+shift+l", "pane.zoom")
 -- Swap with the next / previous pane, like kitty_mod+f / kitty_mod+b (panes.lua)
 rex.bind("ctrl+shift+f", "pane_swap_next")
 rex.bind("ctrl+shift+b", "pane_swap_previous")
