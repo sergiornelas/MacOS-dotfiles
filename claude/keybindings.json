@@ -21,7 +21,7 @@
         "enter": "chat:newline",
         "escape": null,
         "ctrl+j": "chat:submit",
-        "ctrl+space": "chat:cycleMode"
+        "ctrl+tab": "chat:cycleMode"
       }
     },
     {

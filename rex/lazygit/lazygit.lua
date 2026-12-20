@@ -258,6 +258,12 @@ rex.action({
 	args = { log = "boolean?" },
 	run = function(ctx, args)
 		args = args or {}
+		-- ctrl+tab in Claude Code (no nvim, so no history to show) goes to it
+		-- instead: chat:cycleMode in claude/keybindings.json. Like scroll.lua.
+		if args.log and ctx.block_id and util.claude_in(ctx, ctx.block_id) then
+			rex.client.queue("pane.send_key", { key = "ctrl+tab" })
+			return
+		end
 		local view, err = rex.session.view({})
 		if not view then
 			rex.log("error", "lazygit_toggle: " .. tostring(err))
