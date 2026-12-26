@@ -83,5 +83,10 @@
       "**Additional trusted repo**: /Users/sergiornelas/Desktop/harley — personal, treat as private for confidential-material purposes",
       "**Org-specific CLIs**: None configured — routine project CLIs observed: nvim, luac, stylua, rex, yabai"
     ]
+  },
+  "voiceEnabled": true,
+  "voice": {
+    "enabled": true,
+    "mode": "hold"
   }
 }

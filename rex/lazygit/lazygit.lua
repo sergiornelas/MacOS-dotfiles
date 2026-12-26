@@ -5,10 +5,11 @@
 --
 -- One lazygit per tab, in a floating layer. The key opens it in the focused
 -- pane's directory; if it already exists, it shows and focuses it, and pressed
--- inside lazygit it does nothing. Quitting lazygit with `q` closes the layer;
--- `e` minimizes it (it keeps running). On minimize or quit, focus returns to the pane it was
--- opened/shown from. Opened or shown from an nvim whose file has changes (or
--- is new), the Files panel lands on that file (lazygit-select.sh).
+-- inside lazygit it does nothing. Quitting lazygit with `q` closes the layer
+-- and returns focus to the pane it was opened/shown from; `e` closes it too,
+-- and focuses the nvim that got the file. Opened or shown from an nvim whose
+-- file has changes (or is new), the Files panel lands on that file
+-- (lazygit-select.sh).
 -- Rex takes <tab>: inside the terminal use ctrl+i, which sends the same
 -- character.
 
@@ -40,8 +41,8 @@ local function read_line(path)
 	return value
 end
 
--- Origin pane of each lazygit, in one file per block: the action reads it on
--- minimize and the wrapper on `q` (the config has no "program exited" event).
+-- Origin pane of each lazygit, in one file per block: the actions read it on
+-- `e` and the wrapper on `q` (the config has no "program exited" event).
 local function origin_file(lazygit_block)
 	return "/tmp/rex-lazygit-" .. lazygit_block:gsub("^block:", "")
 end
@@ -69,7 +70,7 @@ local function socket_file(lazygit_block)
 	return "/tmp/rex-lazygit-sock-" .. lazygit_block:gsub("^block:", "")
 end
 
--- Marker that lazygit made the Rex window full size: on minimize or quit it's
+-- Marker that lazygit made the Rex window full size: on `e` or quit it's
 -- shrunk back (the window is focused then, since the key was pressed in Rex).
 local function zoom_file(lazygit_block)
 	return "/tmp/rex-lazygit-zoom-" .. lazygit_block:gsub("^block:", "")
@@ -392,7 +393,7 @@ rex.action({
 -- Used by rex/lazygit/lazygit-edit.fish, which runs inside the lazygit pane
 -- (ctx.block_id is that pane):
 --   rex do lazygit_editors              the candidate nvims
---   rex do lazygit_show_editor ...      minimize lazygit and focus the editor
+--   rex do lazygit_show_editor ...      focus the editor and close lazygit
 
 rex.action({
 	name = "lazygit_editors",
@@ -431,7 +432,7 @@ rex.action({
 rex.action({
 	name = "lazygit_show_editor",
 	title = "Lazygit: Show Editor",
-	description = "Minimizes lazygit and focuses block_id; without block_id, opens argv in a split next to the origin pane.",
+	description = "Focuses block_id and closes lazygit; without block_id, opens argv in a split next to the origin pane.",
 	category = "Lazygit",
 	args = { block_id = "string?", argv = "array?", cwd = "string?" },
 	run = function(ctx, args)
@@ -473,12 +474,18 @@ rex.action({
 			target = created.block_ids and created.block_ids[1]
 		end
 
-		if layer.kind ~= "tiled" then
-			rex.session.set_layer_state({ layer_id = layer.layer_id, state = "minimized" })
-			unzoom(ctx.block_id)
-		end
+		-- Focus first, so closing the layer doesn't send it to some other pane.
 		if target then
 			rex.session.focus_block({ block_id = target })
+		end
+		-- Closing kills lazygit, its wrapper and the script that called this, so
+		-- it goes last and the wrapper's cleanup is done here.
+		if layer.kind ~= "tiled" then
+			unzoom(ctx.block_id)
+			os.remove(origin_file(ctx.block_id))
+			os.remove(filter_file(ctx.block_id))
+			os.remove(socket_file(ctx.block_id))
+			rex.session.close_layer({ layer_id = layer.layer_id })
 		end
 	end,
 })

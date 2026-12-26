@@ -10,7 +10,7 @@
 --   scroll.lua                 scroll_page_up, scroll_page_down
 --   util.lua                   shared helpers
 
--- restart config
+-- restart config:
 -- rex config reload
 
 require("lazygit.lazygit")

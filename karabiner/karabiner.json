@@ -160,9 +160,7 @@
                 "conditions": [
                   {
                     "type": "frontmost_application_if",
-                    "bundle_identifiers": [
-                      "^com\\.superlogical\\.rex$"
-                    ]
+                    "bundle_identifiers": ["^com\\.superlogical\\.rex$"]
                   },
                   {
                     "type": "variable_if",
@@ -173,17 +171,13 @@
                 "from": {
                   "key_code": "1",
                   "modifiers": {
-                    "mandatory": [
-                      "control"
-                    ]
+                    "mandatory": ["control"]
                   }
                 },
                 "to": [
                   {
                     "key_code": "1",
-                    "modifiers": [
-                      "left_command"
-                    ]
+                    "modifiers": ["left_command"]
                   },
                   {
                     "set_variable": {
@@ -198,9 +192,7 @@
                 "conditions": [
                   {
                     "type": "frontmost_application_if",
-                    "bundle_identifiers": [
-                      "^com\\.superlogical\\.rex$"
-                    ]
+                    "bundle_identifiers": ["^com\\.superlogical\\.rex$"]
                   },
                   {
                     "type": "variable_if",
@@ -211,17 +203,13 @@
                 "from": {
                   "key_code": "2",
                   "modifiers": {
-                    "mandatory": [
-                      "control"
-                    ]
+                    "mandatory": ["control"]
                   }
                 },
                 "to": [
                   {
                     "key_code": "2",
-                    "modifiers": [
-                      "left_command"
-                    ]
+                    "modifiers": ["left_command"]
                   },
                   {
                     "set_variable": {
@@ -236,9 +224,7 @@
                 "conditions": [
                   {
                     "type": "frontmost_application_if",
-                    "bundle_identifiers": [
-                      "^com\\.superlogical\\.rex$"
-                    ]
+                    "bundle_identifiers": ["^com\\.superlogical\\.rex$"]
                   },
                   {
                     "type": "variable_if",
@@ -249,17 +235,13 @@
                 "from": {
                   "key_code": "3",
                   "modifiers": {
-                    "mandatory": [
-                      "control"
-                    ]
+                    "mandatory": ["control"]
                   }
                 },
                 "to": [
                   {
                     "key_code": "3",
-                    "modifiers": [
-                      "left_command"
-                    ]
+                    "modifiers": ["left_command"]
                   },
                   {
                     "set_variable": {
@@ -274,9 +256,7 @@
                 "conditions": [
                   {
                     "type": "frontmost_application_if",
-                    "bundle_identifiers": [
-                      "^com\\.superlogical\\.rex$"
-                    ]
+                    "bundle_identifiers": ["^com\\.superlogical\\.rex$"]
                   },
                   {
                     "type": "variable_if",
@@ -287,17 +267,13 @@
                 "from": {
                   "key_code": "4",
                   "modifiers": {
-                    "mandatory": [
-                      "control"
-                    ]
+                    "mandatory": ["control"]
                   }
                 },
                 "to": [
                   {
                     "key_code": "4",
-                    "modifiers": [
-                      "left_command"
-                    ]
+                    "modifiers": ["left_command"]
                   },
                   {
                     "set_variable": {
@@ -312,9 +288,7 @@
                 "conditions": [
                   {
                     "type": "frontmost_application_if",
-                    "bundle_identifiers": [
-                      "^com\\.superlogical\\.rex$"
-                    ]
+                    "bundle_identifiers": ["^com\\.superlogical\\.rex$"]
                   },
                   {
                     "type": "variable_if",
@@ -325,17 +299,13 @@
                 "from": {
                   "key_code": "5",
                   "modifiers": {
-                    "mandatory": [
-                      "control"
-                    ]
+                    "mandatory": ["control"]
                   }
                 },
                 "to": [
                   {
                     "key_code": "5",
-                    "modifiers": [
-                      "left_command"
-                    ]
+                    "modifiers": ["left_command"]
                   },
                   {
                     "set_variable": {
@@ -350,9 +320,7 @@
                 "conditions": [
                   {
                     "type": "frontmost_application_if",
-                    "bundle_identifiers": [
-                      "^com\\.superlogical\\.rex$"
-                    ]
+                    "bundle_identifiers": ["^com\\.superlogical\\.rex$"]
                   },
                   {
                     "type": "variable_if",
@@ -363,17 +331,13 @@
                 "from": {
                   "key_code": "6",
                   "modifiers": {
-                    "mandatory": [
-                      "control"
-                    ]
+                    "mandatory": ["control"]
                   }
                 },
                 "to": [
                   {
                     "key_code": "6",
-                    "modifiers": [
-                      "left_command"
-                    ]
+                    "modifiers": ["left_command"]
                   },
                   {
                     "set_variable": {
@@ -388,9 +352,7 @@
                 "conditions": [
                   {
                     "type": "frontmost_application_if",
-                    "bundle_identifiers": [
-                      "^com\\.superlogical\\.rex$"
-                    ]
+                    "bundle_identifiers": ["^com\\.superlogical\\.rex$"]
                   },
                   {
                     "type": "variable_if",
@@ -401,17 +363,13 @@
                 "from": {
                   "key_code": "7",
                   "modifiers": {
-                    "mandatory": [
-                      "control"
-                    ]
+                    "mandatory": ["control"]
                   }
                 },
                 "to": [
                   {
                     "key_code": "7",
-                    "modifiers": [
-                      "left_command"
-                    ]
+                    "modifiers": ["left_command"]
                   },
                   {
                     "set_variable": {
@@ -426,9 +384,7 @@
                 "conditions": [
                   {
                     "type": "frontmost_application_if",
-                    "bundle_identifiers": [
-                      "^com\\.superlogical\\.rex$"
-                    ]
+                    "bundle_identifiers": ["^com\\.superlogical\\.rex$"]
                   },
                   {
                     "type": "variable_if",
@@ -439,17 +395,13 @@
                 "from": {
                   "key_code": "8",
                   "modifiers": {
-                    "mandatory": [
-                      "control"
-                    ]
+                    "mandatory": ["control"]
                   }
                 },
                 "to": [
                   {
                     "key_code": "8",
-                    "modifiers": [
-                      "left_command"
-                    ]
+                    "modifiers": ["left_command"]
                   },
                   {
                     "set_variable": {
@@ -464,9 +416,7 @@
                 "conditions": [
                   {
                     "type": "frontmost_application_if",
-                    "bundle_identifiers": [
-                      "^com\\.superlogical\\.rex$"
-                    ]
+                    "bundle_identifiers": ["^com\\.superlogical\\.rex$"]
                   },
                   {
                     "type": "variable_if",
@@ -477,17 +427,13 @@
                 "from": {
                   "key_code": "9",
                   "modifiers": {
-                    "mandatory": [
-                      "control"
-                    ]
+                    "mandatory": ["control"]
                   }
                 },
                 "to": [
                   {
                     "key_code": "9",
-                    "modifiers": [
-                      "left_command"
-                    ]
+                    "modifiers": ["left_command"]
                   },
                   {
                     "set_variable": {
@@ -502,9 +448,7 @@
                 "conditions": [
                   {
                     "type": "frontmost_application_if",
-                    "bundle_identifiers": [
-                      "^com\\.superlogical\\.rex$"
-                    ]
+                    "bundle_identifiers": ["^com\\.superlogical\\.rex$"]
                   },
                   {
                     "type": "variable_if",
@@ -515,17 +459,13 @@
                 "from": {
                   "key_code": "0",
                   "modifiers": {
-                    "mandatory": [
-                      "control"
-                    ]
+                    "mandatory": ["control"]
                   }
                 },
                 "to": [
                   {
                     "key_code": "0",
-                    "modifiers": [
-                      "left_command"
-                    ]
+                    "modifiers": ["left_command"]
                   },
                   {
                     "set_variable": {
