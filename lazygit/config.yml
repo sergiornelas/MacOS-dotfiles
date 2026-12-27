@@ -32,7 +32,7 @@ gui:
 git:
   diffRenderers:
     - colorArg: always
-      command: delta --dark --paging=never
+      command: delta --dark --paging=never --minus-style='syntax auto' --minus-emph-style='syntax auto'
 
 os:
   # Nested nvim for a standalone lazygit (`lg`). Inside Rex's floating lazygit,
@@ -85,3 +85,8 @@ keybinding:
     showOriginOfLine: <ctrl+j>
   files:
     toggleTreeView: '<ctrl+;>'
+  commits:
+    # `o` is focusMainView. meta is cmd
+    openInBrowser: <meta+o>
+  branches:
+    createPullRequest: <meta+o>

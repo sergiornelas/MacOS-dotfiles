@@ -8,11 +8,14 @@
 # `rex capture` reads lazygit's screen and `rex send` types into it.
 #
 # lazygit can't be told which file to select, so it goes through its filter:
-# `/<path>` narrows the tree to that one file, `>` drops onto it (always the
-# last row) and <esc> restores the full list keeping the selection. Every step
-# is confirmed on screen before the next, since a key that lands while lazygit
-# re-renders is lost. The witness is the list footer: "N of M" counts the
-# rows, and while a filter is on, the bottom line names the path.
+# `/<path>` narrows the tree to that file (and others whose path contains the
+# same text), `<<` and as many `j` as needed drop onto it, and <esc> restores
+# the full list keeping the selection. The row comes from lazygit-row.lua. A
+# file with both unstaged and staged changes has a row in each section; it lands
+# on the unstaged one. Every step is confirmed on screen before the next, since
+# a key that lands while lazygit re-renders is lost. The witness is the list
+# footer: "N of M" counts the rows, and while a filter is on, the bottom line
+# names the path.
 
 BLOCK=$1 PID=$2 CWD=$3 MODE=$4 NVIM_BLOCK=$5
 [ -n "$BLOCK" ] && [ -n "$PID" ] && [ -n "$CWD" ] || exit 0
@@ -43,6 +46,10 @@ UNMERGED=$(git diff --name-only -z --diff-filter=U 2>/dev/null | tr "\000" "\n")
 if [ -n "$UNMERGED" ] && ! printf "%s\n" "$UNMERGED" | grep -qxF "$REL"; then
 	exit 0
 fi
+
+# The file's row in the filtered list, and how many rows that list has.
+set -- $(nvim -u NONE -l "$HERE/lazygit-row.lua" "$REL" 2>/dev/null)
+ROW=$1 ROWS=$2
 
 # -s with the block too: a bare -b only looks in the caller's own session.
 send() { printf "%s" "$1" | rex send -s "$BLOCK" -b "$BLOCK" >/dev/null 2>&1; }
@@ -81,15 +88,30 @@ if [ "$MODE" = show ]; then
 	done
 fi
 
-# Narrow to the file and drop onto it. `>` is idempotent, so it's repeated
-# until the cursor is on the last row.
-send "/$REL$(printf '\r')>"
+# Narrow to the file and drop onto it. DROP goes to the top (twice `<`, which
+# also stops at the staged section) and down to the row, so repeating it is
+# safe. If the list never has the expected rows, take the last one with `>`.
+DROP=
+if [ -n "$ROW" ]; then
+	DROP="<<"
+	n=1
+	while [ $n -lt "$ROW" ]; do
+		DROP="${DROP}j"
+		n=$((n + 1))
+	done
+fi
+send "/$REL$(printf '\r')$DROP"
 n=0
 while [ $n -lt 40 ]; do
 	sleep 0.02
 	if settled && filtering; then
-		[ "$AT" = "$OF" ] && break
-		send ">"
+		if [ -n "$ROW" ] && [ "$OF" = "$ROWS" ]; then
+			[ "$AT" = "$ROW" ] && break
+			[ $((n % 8)) -eq 7 ] && send "$DROP"
+		elif [ $n -ge 10 ] || [ -z "$ROW" ]; then
+			[ "$AT" = "$OF" ] && break
+			send ">"
+		fi
 	fi
 	n=$((n + 1))
 done
@@ -105,11 +127,18 @@ while [ $n -lt 40 ]; do
 	n=$((n + 1))
 done
 
-# Leaving the filter keeps the selection but doesn't scroll to it: a step up
-# and back down makes the view follow. Not on the first row, where `k` has
+# The cursor's row is on screen: its color is selectedLineBgColor (#434c5e) in
+# lazygit/config.yml.
+cursor_visible() {
+	rex capture -s "$BLOCK" -b "$BLOCK" --format=vt 2>/dev/null |
+		grep -aqE "48[;:]2[;:]+67[;:]76[;:]94"
+}
+
+# Leaving the filter keeps the selection but doesn't scroll to it: if it's out
+# of view, a step up and back down makes the view follow. Not on the first row, where `k` has
 # nowhere to go and `j` would end one below.
 WANT=$AT
-if [ -n "$WANT" ] && [ "$WANT" -gt 1 ]; then
+if [ -n "$WANT" ] && [ "$WANT" -gt 1 ] && ! cursor_visible; then
 	send "kj"
 	n=0
 	while [ $n -lt 15 ]; do
