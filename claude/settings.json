@@ -51,9 +51,16 @@
     },
     "claude-sonnet-5-5": {
       "effortLevel": "low"
+    },
+    "claude-opus-5-6": {
+      "effortLevel": "high"
     }
   },
   "tui": "fullscreen",
+  "voice": {
+    "enabled": true,
+    "mode": "hold"
+  },
   "theme": "dark",
   "preferredNotifChannel": "notifications_disabled",
   "autoMode": {
@@ -84,9 +91,5 @@
       "**Org-specific CLIs**: None configured — routine project CLIs observed: nvim, luac, stylua, rex, yabai"
     ]
   },
-  "voiceEnabled": true,
-  "voice": {
-    "enabled": true,
-    "mode": "hold"
-  }
+  "voiceEnabled": true
 }

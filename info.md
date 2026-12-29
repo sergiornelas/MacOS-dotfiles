@@ -118,6 +118,31 @@ git config --global core.excludesfile ~/.gitignore_global
 >> zig build -Doptimize=ReleaseFast
 >> zig-out/bin/terminal-doom
 
+## Alfred karabiner mappings make it work
+
+Alfred Preferences > General > Alfred Hotkey: cmd + esc
+(left_shift + space sends left_cmd + esc)
+
+Alfred Preferences > Appearance > Options > Focusing to "Compatibility Mode"
+
+Query history: ctrl + p goes back, ctrl + n goes forward.
+ctrl + n sends ctrl + ↓, which macOS takes by default. Disable "Application windows" (ctrl + ↓) in:
+System Settings > Keyboard > Keyboard Shortcuts > Mission Control
+
+Keep "Mission Control" (ctrl + ↑) enabled, hyper + 9 uses it.
+
+## Alfred calculator with commas as thousands separator
+
+55,000 + 100 = 55,100
+
+Alfred Preferences > Features > Calculator:
+
+- Input: enable "Ignore thousands grouping separator"
+- Output: enable "Show thousands grouping separator"
+- Both menus: "Use macOS locale specified decimal separator" (region is en_MX)
+
+The copied result has no commas (55100).
+
 ## Spotlight karabiner mappings make it work
 
 Spotlight's frontmost bundle id is com.apple.campo (Siri AI.app), not
@@ -127,7 +152,8 @@ Check it in Karabiner-EventViewer > Frontmost Application.
 "Show Spotlight search" must be enabled in:
 System Settings > Keyboard > Keyboard Shortcuts > Spotlight
 
-left_shift + space sends right_cmd + space, since skhd takes lcmd + space (qat sessions)
+left_shift + space now opens Alfred, so Spotlight has no karabiner shortcut to open it.
+If one is added, send right_cmd + space, since skhd takes lcmd + space (qat sessions)
 
 ## Brave browser not blocking youtube ads
 
