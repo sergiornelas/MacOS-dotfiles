@@ -12,28 +12,29 @@
 
 local HOME = os.getenv("HOME")
 
+-- Tabs get no label on purpose: a label would hide the name Rex shows by
+-- default, the title set by the program running in the pane.
 local SESSIONS = {
-	notes = { title = "Notes", cwd = HOME .. "/notes", cmd = "exec nvim" },
-	nvim = { title = "Neovim", cwd = HOME .. "/.config/nvim", cmd = "exec nvim" },
-	config = { title = "Config", cwd = HOME .. "/.config", cmd = "exec nvim" },
+	notes = { cwd = HOME .. "/notes", cmd = "exec nvim" },
+	nvim = { cwd = HOME .. "/.config/nvim", cmd = "exec nvim" },
+	config = { cwd = HOME .. "/.config", cmd = "exec nvim" },
 	spreadsheet = {
-		title = "Spreadsheet",
 		cwd = HOME .. "/notes/data",
 		cmd = "source ~/.config/rex/sessions/spreadsheet.fish",
 	},
 	-- unbuffer (brew install expect) gives cal a tty, so it still highlights
 	-- today when piped to less. Quitting less with `q` ends the command and
 	-- closes the pane.
-	calendar = { title = "Calendar", cwd = HOME, cmd = "unbuffer cal -y | less -R" },
+	calendar = { cwd = HOME, cmd = "unbuffer cal -y | less -R" },
 	-- Several tabs: each one inherits the session's cwd unless it sets its own.
 	-- A tab without cmd is a plain shell.
 	ui = {
 		cwd = HOME .. "/Desktop/bwell/ui-platform",
 		tabs = {
-			{ title = "UI Platform" },
+			{},
 			-- `exec fish` keeps the tab open with a shell when Storybook stops
 			-- (an error or ctrl+c), so you see why and can run it again.
-			{ title = "Storybook", cmd = "npx nx run ui-toolkit:storybook-dev; exec fish" },
+			{ cmd = "npx nx run ui-toolkit:storybook-dev; exec fish" },
 		},
 	},
 }
@@ -54,7 +55,6 @@ local function window_spec(tab, cwd)
 		table.insert(command, tab.cmd)
 	end
 	return {
-		window_label = tab.title,
 		layout = {
 			block = {
 				flavor = "com.superlogical.terminal.shell",
@@ -68,7 +68,7 @@ local function window_spec(tab, cwd)
 end
 
 -- One window per tab; a session without tabs is a single tab built from its
--- own title and cmd.
+-- own cmd.
 local function window_specs(spec)
 	local specs = {}
 	for _, tab in ipairs(spec.tabs or { spec }) do
@@ -118,7 +118,6 @@ rex.action({
 				for _, w in ipairs(window_specs(spec)) do
 					local res, err = rex.session.new_window({
 						session_id = session_id,
-						window_label = w.window_label,
 						layout = w.layout,
 					})
 					if err then
