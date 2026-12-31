@@ -633,7 +633,7 @@
             ]
           },
           {
-            "description": "Caps to Hyper when held, last visited app when tap",
+            "description": "Caps to Hyper when held, accent when tap",
             "manipulators": [
               {
                 "from": {
@@ -648,7 +648,8 @@
                 ],
                 "to_if_alone": [
                   {
-                    "key_code": "f18"
+                    "key_code": "e",
+                    "modifiers": ["left_option"]
                   }
                 ],
                 "type": "basic"
@@ -858,7 +859,7 @@
             ]
           },
           {
-            "description": "Tap left command to accent",
+            "description": "Tap left command to last visited app",
             "manipulators": [
               {
                 "from": {
@@ -867,8 +868,7 @@
                 "to": [{ "key_code": "left_command" }],
                 "to_if_alone": [
                   {
-                    "key_code": "e",
-                    "modifiers": ["left_option"]
+                    "key_code": "f18"
                   }
                 ],
                 "type": "basic"
