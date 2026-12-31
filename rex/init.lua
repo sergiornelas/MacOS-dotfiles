@@ -8,6 +8,7 @@
 --   sessions/sessions.lua      session_goto, session_last
 --   panes/panes.lua            pane_swap_next, pane_swap_previous
 --   scroll.lua                 scroll_page_up, scroll_page_down
+--   window_title/start.lua     names each tab after its Claude session (no actions)
 --   util.lua                   shared helpers
 
 -- restart config:
@@ -19,6 +20,7 @@ require("scrollback.scrollback")
 require("sessions.sessions")
 require("panes.panes")
 require("scroll")
+require("window_title.start")
 
 -- Fixed sessions (sessions.lua), behind the prefix ctrl+space. Then a key
 -- picks the session, e.g. ctrl+space > o. The key works with or without ctrl
