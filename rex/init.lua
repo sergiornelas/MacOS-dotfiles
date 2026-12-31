@@ -37,7 +37,7 @@ bind_session("s", "session_goto", { name = "config" })
 bind_session("e", "session_goto", { name = "spreadsheet" })
 bind_session("c", "session_goto", { name = "calendar" })
 bind_session("j", "session_last")
-bind_session("u", "session_goto", { name = "ui" })
+bind_session("u", "session_goto", { name = "ui-platform" })
 
 -- Tabs
 rex.bind("ctrl+shift+t", "client.tab.new")

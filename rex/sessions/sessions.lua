@@ -1,4 +1,4 @@
--- Fixed sessions (notes, nvim, config, spreadsheet, calendar, ui).
+-- Fixed sessions (notes, nvim, config, spreadsheet, calendar, ui-platform).
 -- Only defines actions; keys are bound in init.lua. Loaded with require("sessions.sessions").
 --
 -- session_goto name=X  goes to the session labeled X. If it doesn't exist it
@@ -28,7 +28,7 @@ local SESSIONS = {
 	calendar = { cwd = HOME, cmd = "unbuffer cal -y | less -R" },
 	-- Several tabs: each one inherits the session's cwd unless it sets its own.
 	-- A tab without cmd is a plain shell.
-	ui = {
+	["ui-platform"] = {
 		cwd = HOME .. "/Desktop/bwell/ui-platform",
 		tabs = {
 			{},
@@ -87,7 +87,7 @@ end
 rex.action({
 	name = "session_goto",
 	title = "Session: Go To",
-	description = "Goes to a fixed session (notes, nvim, config, spreadsheet, calendar, ui), creating it or its tabs if needed.",
+	description = "Goes to a fixed session (notes, nvim, config, spreadsheet, calendar, ui-platform), creating it or its tabs if needed.",
 	category = "Sessions",
 	args = { name = "string" },
 	run = function(ctx, args)
